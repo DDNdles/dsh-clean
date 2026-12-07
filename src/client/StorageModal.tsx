@@ -823,25 +823,33 @@ export function StorageModalOverlay({
                 </div>
 
                 <div className="dcl-card dcl-drill-card-head">
-                  <div className="dcl-drill-title-wrap">
-                    <div className="dcl-drill-title-row">
-                      <span className="dcl-dot" style={{ backgroundColor: activeCategory.color }} />
-                      <span className="dcl-drill-title">
-                        {subFolder ? subFolder.itemName : t(`category.${activeCategory.id}.name`)}
-                      </span>
-                      <span className="dcl-legend-size">
-                        {formatBytes(
-                          subFolder
-                            ? subFolder.listing.entries.reduce((s, e) => s + e.bytes, 0)
-                            : activeCategory.bytes,
-                        )}
+                  <div className="dcl-drill-head-left">
+                    <span className="dcl-cat-icon">
+                      {subFolder ? (
+                        <Folder size={17} strokeWidth={1.75} />
+                      ) : (
+                        <CategoryIcon id={activeCategory.id} size={17} />
+                      )}
+                    </span>
+                    <div className="dcl-drill-title-wrap">
+                      <div className="dcl-drill-title-row">
+                        <span className="dcl-drill-title">
+                          {subFolder ? subFolder.itemName : t(`category.${activeCategory.id}.name`)}
+                        </span>
+                        <span className="dcl-legend-size">
+                          {formatBytes(
+                            subFolder
+                              ? subFolder.listing.entries.reduce((s, e) => s + e.bytes, 0)
+                              : activeCategory.bytes,
+                          )}
+                        </span>
+                      </div>
+                      <span className="dcl-drill-desc">
+                        {subFolder
+                          ? subFolder.listing.parentPath
+                          : t(`category.${activeCategory.id}.desc`)}
                       </span>
                     </div>
-                    <span className="dcl-drill-desc">
-                      {subFolder
-                        ? subFolder.listing.parentPath
-                        : t(`category.${activeCategory.id}.desc`)}
-                    </span>
                   </div>
 
                   {!subFolder && activeCategory.quickCleanBytes > 0 && (

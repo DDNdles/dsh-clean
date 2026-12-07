@@ -51,7 +51,7 @@
 | **扫描与分类引擎** | `src/core/scanner.ts` + `roots.ts` + `format.ts` | 跨平台自动发现 `~/.dsh`、Desktop `userData` 与 `updater` 目录；通过 Node 24 原生 `fs.statfs` 读取卷总容量/剩余空间，以受控并发与不跟随符号链接的 `lstat` 遍历完成 9 大类零重复归类 |
 | **安全护栏与清理器** | `src/core/safety.ts` + `cleaner.ts` | 解析全部 `profiles/*/package.json` 的 `file:` 引用锁定活跃 `.tgz`；严格执行 `realpath` 路径沙箱与受保护子树校验，禁止误删凭据、配置、主运行时、标准 Profile 与活跃会话；遇到 Windows 文件占用自动跳过并汇报 |
 | **宿主 RPC 与命令** | `src/host/service.ts` + `rpc.ts` + `command.ts` | 暴露 `dshClean` Typert 远程服务（`snapshot` / `scan` / `listChildren` / `cleanCategory` / `cleanSafeAll` / `deletePaths`），全部写接口强制校验 `owner` 权限；同步注册 `/clean` 斜杠命令 |
-| **右上角原生入口与弹窗** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | 同时挂载至右上角 `conversation.session.header.utilities` 快捷图标与 `sessionHeader`（`...`）下拉菜单；提供 ZCode 风格分段进度条、分类图例、数据目录复制、多级钻取与二次确认清理弹窗 |
+| **右上角原生入口与弹窗** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | 挂载至右上角 `sessionHeader`（`...`）下拉菜单；采用原生 DSH 极简卡片风格，提供分段进度条、分类图例、数据目录复制、多级钻取与二次确认清理弹窗 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
 
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-clean/releases) 下载最新 `dsh-clean-0.1.1.tgz`，或从源码自行构建打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-clean/releases) 下载最新 `dsh-clean-0.1.2.tgz`，或从源码自行构建打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-clean.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.1.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,12 +89,12 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.1.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.2.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
 安装重启后即刻自动生效：
-1. 点击对话页**右上角硬盘图标**，或点击右上角 **`...` 菜单 → 存储管理**，即可打开 ZCode 风格的存储管理器弹窗。
+1. 点击对话页右上角 **`...` 菜单 → 存储管理**，即可打开原生 DSH 风格的存储管理器弹窗。
 2. 在任意对话中也可输入 `/clean`、`/clean scan`、`/clean safe`（预览）或 `/clean safe --yes`（执行安全清理）。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
@@ -103,7 +103,7 @@ node scripts/verify-profile.mjs --profile desktop
 
 | 界面 / 能力 | 位置 | 特性说明 |
 | --- | --- | --- |
-| **右上角双入口** | 对话顶部工具栏 & `...` 菜单 | 在右上角 `...` 下拉菜单提供「存储管理」菜单项，并在 `...` 左侧提供紧凑图标按钮，点击即开存储总览 |
+| **右上角 `...` 菜单入口** | 对话右上角 `...` 菜单 | 在右上角 `...` 下拉菜单提供「存储管理」入口，保持顶部与侧边栏零冗余，点击即开原生 DSH 风格存储总览 |
 | **分段占比与卷信息** | 存储管理总览顶部卡片 | 展示 DSH 总占用、所在卷剩余/总容量、多色分段进度条（支持悬停提示与点击跳转）、分类图例与一键复制的数据目录路径 |
 | **行内快捷清理** | 分类列表右侧 `清理` 按钮 | 临时缓存与更新包、冗余插件安装包缓存、备份与日志三类提供行内 `清理` 与顶部「一键安全清理」，释放空间更省心 |
 | **多级明细钻取** | 点击任意分类行 `>` | 按大小/时间/名称排序与搜索过滤；会话目录自动解码为可读工作区路径，并可继续点击目录进入查看单条会话或插件子目录 |

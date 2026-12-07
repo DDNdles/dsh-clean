@@ -1,30 +1,4 @@
 export const CLEAN_CSS = `
-/* Top-right header utility icon button matching DSH native controls */
-.dcl-header-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--dsw-radius-sm, 6px);
-  background: transparent;
-  color: var(--dsw-alias-label-secondary);
-  cursor: pointer;
-  transition: background-color 0.14s ease, color 0.14s ease;
-  -webkit-app-region: no-drag;
-}
-.dcl-header-btn:hover {
-  background-color: var(--dsw-alias-interactive-bg-hover);
-  color: var(--dsw-alias-label-primary);
-}
-.dcl-header-btn:focus-visible {
-  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #3a7be0));
-  outline-offset: 1px;
-}
-
 /* Modal overlay & backdrop (matches DSH SettingsRoot.module.css) */
 .dcl-backdrop {
   position: fixed;
@@ -668,11 +642,19 @@ export const CLEAN_CSS = `
   gap: 14px;
   flex-wrap: wrap;
 }
+.dcl-drill-head-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
 .dcl-drill-title-wrap {
   display: flex;
   flex-direction: column;
   gap: 3px;
   min-width: 0;
+  flex: 1;
 }
 .dcl-drill-title-row {
   display: flex;

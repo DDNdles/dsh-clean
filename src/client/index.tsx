@@ -26,29 +26,6 @@ export function CleanIcon({ size }: { size?: number }) {
   return <HardDrive size={size ?? 15} strokeWidth={1.75} />;
 }
 
-function HeaderStorageButton({
-  sessionId,
-  t,
-  openStorage,
-}: {
-  sessionId?: string;
-  t: Translator;
-  openStorage: (sessionId?: string) => void;
-}) {
-  const label = t('menu.storage');
-  return (
-    <button
-      type="button"
-      className="dcl-header-btn"
-      aria-label={label}
-      title={label}
-      onClick={() => openStorage(sessionId)}
-    >
-      <HardDrive size={15} strokeWidth={1.75} />
-    </button>
-  );
-}
-
 function matchesCommandLabel(label: string, query: string): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return false;
@@ -193,23 +170,7 @@ export function apply(ctx: any) {
     });
   }
 
-  // 2) Direct compact icon button in DSH's top-right header utility cluster (left of `...`)
-  ctx.effect(() =>
-    ctx.slots.inject('conversation.session.header.utilities', () =>
-      ctx.slots.register(
-        {
-          name: 'conversation.session.header.utilities',
-          id: 'dsh-clean-storage',
-          order: -2,
-          locale: NS,
-          inject: (sessionId?: string) => ({ sessionId, t, openStorage }),
-        },
-        HeaderStorageButton,
-      ),
-    ),
-  );
-
-  // 3) Root modal overlay (portaled to document.body above window-drag chrome)
+  // 2) Root modal overlay (portaled to document.body above window-drag chrome)
   ctx.effect(() =>
     ctx.slots.inject('shell.overlay', () =>
       ctx.slots.register(
@@ -224,7 +185,7 @@ export function apply(ctx: any) {
     ),
   );
 
-  // 4) Also open Storage Manager UI when user runs `/clean` or `/clean open` in chat
+  // 3) Also open Storage Manager UI when user runs `/clean` or `/clean open` in chat
   if (typeof ctx.on === 'function') {
     ctx.on('command/executed', (sessionId: string, commandName: string, result: any) => {
       if (commandName === COMMAND_NAME && result?.kind === 'success') {
