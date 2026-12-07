@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Gestionnaire de stockage",
+    "description": "Analyse l'espace disque utilisé par DeepSeek Harness par catégorie et nettoie en toute sécurité caches, anciens paquets et journaux",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": { "label": "Gestionnaire de stockage", "description": "Inspecter l'utilisation du disque ou nettoyer les caches" },
+  "menu": { "storage": "Gestionnaire de stockage" },
+  "modal": { "title": "Gestionnaire de stockage" },
+  "overview": {
+    "totalLabel": "Utilisation totale de DeepSeek Harness",
+    "scanning": "Calcul en cours...",
+    "reclaimable": "{size} libérables en toute sécurité",
+    "barAria": "Répartition du stockage par catégorie",
+    "driveSummary": "DSH utilise {used} · {free} libres sur {total}",
+    "filesSummary": "DSH utilise {used} · {files} fichiers",
+    "otherCategories": "{count} autres catégories",
+    "dataDirs": "Répertoires de données",
+    "footnote": "Les tailles sont estimatives ; les liens symboliques ne sont pas suivis et les liens physiques peuvent être comptés plusieurs fois.",
+    "empty": "Aucune donnée de stockage trouvée."
+  },
+  "actions": {
+    "close": "Fermer",
+    "quickCleanAll": "Nettoyage sûr",
+    "recalculate": "Recalculer",
+    "copyPath": "Copier le chemin",
+    "clean": "Nettoyer",
+    "backOverview": "Vue d'ensemble",
+    "cleanSafeInCategory": "Nettoyer les éléments sûrs ({size})",
+    "clearSelection": "Effacer",
+    "deleteSelected": "Supprimer la sélection",
+    "delete": "Supprimer",
+    "inspect": "Explorer",
+    "cancel": "Annuler",
+    "cleaning": "Nettoyage...",
+    "confirmDelete": "Confirmer"
+  },
+  "category": {
+    "safeReclaimable": "{size} nettoyables",
+    "cache": { "name": "Caches et mises à jour", "desc": "Caches d'images, index de session, captures navigateur, caches Desktop et mises à jour en attente." },
+    "sessions": { "name": "Sessions et archives", "desc": "Historiques de conversations par espace de travail. La session active est protégée." },
+    "runtimes": { "name": "Environnements préinstallés", "desc": "Runtimes Node.js, pnpm et Python gérés (protégés)." },
+    "profiles": { "name": "Profils et plugins", "desc": "Profils d'exécution et dépendances. Les profils standard sont protégés." },
+    "pluginData": { "name": "Données des plugins", "desc": "Dossiers de données de plugins tiers dans ~/.dsh." },
+    "attachments": { "name": "Pièces jointes et médias", "desc": "Images et fichiers importés dans les conversations précédentes." },
+    "pluginCache": { "name": "Cache d'archives de plugins", "desc": "Archives .tgz dans plugin-cache. Les paquets utilisés par un profil sont verrouillés." },
+    "backupsLogs": { "name": "Sauvegardes et journaux", "desc": "Sauvegardes de configuration (.bak / .imported) et journaux clients." },
+    "config": { "name": "Configuration et identifiants", "desc": "Identifiants, AGENTS.md, skills et configuration principale (protégés)." }
+  },
+  "badge": { "inUse": "Utilisé", "orphan": "Nettoyable", "safe": "Sûr", "caution": "Prudence", "protected": "Protégé" },
+  "protected": {
+    "generic": "Élément protégé",
+    "credentials": "Identifiants strictement protégés",
+    "config": "Configuration essentielle protégée",
+    "activeProfile": "Profil standard protégé",
+    "referencedTarball": "Référencé par un profil installé",
+    "activeSession": "Contient la session active",
+    "primaryRuntime": "Runtime principal protégé"
+  },
+  "drill": {
+    "searchPlaceholder": "Filtrer par nom ou chemin...",
+    "selectedCount": "{count} sélectionnés · {size}",
+    "selectAllCleanable": "Tout sélectionner ({count})",
+    "totalItems": "{count} éléments",
+    "empty": "Aucun élément correspondant.",
+    "files": "fichiers"
+  },
+  "sort": { "size": "Taille", "mtime": "Date", "name": "Nom" },
+  "confirm": {
+    "cleanCategoryTitle": "Nettoyer « {category} »",
+    "cleanCategoryDesc": "Supprimera {count} éléments sûrs (~{size}) sans toucher aux fichiers protégés.",
+    "safeAllTitle": "Nettoyage sûr en un clic",
+    "safeAllDesc": "Supprimera {count} éléments sûrs (~{size}) : caches, journaux et paquets orphelins.",
+    "deleteItemsTitle": "Supprimer {count} élément(s)",
+    "deleteSafeDesc": "Supprimer définitivement {count} élément(s) ({size}).",
+    "deleteCautionDesc": "Supprimer définitivement {count} élément(s) ({size}). Cette action est irréversible.",
+    "moreItems": "et {count} autres..."
+  },
+  "notice": {
+    "cleaned": "{count} fichiers supprimés, {freed} libérés.",
+    "cleanedWithSkipped": "{count} fichiers supprimés, {freed} libérés ({skipped} verrouillés ignorés)."
+  }
+}

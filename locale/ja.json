@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "ストレージ管理",
+    "description": "DeepSeek Harness のディスク使用量をカテゴリ別に可視化し、キャッシュや古いプラグインパッケージを安全に削除するリソースマネージャー",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "ストレージ管理",
+    "description": "DeepSeek Harness のディスク使用量を確認またはキャッシュを安全に削除"
+  },
+  "menu": { "storage": "ストレージ管理" },
+  "modal": { "title": "ストレージ管理" },
+  "overview": {
+    "totalLabel": "DeepSeek Harness 合計使用量",
+    "scanning": "計算中...",
+    "reclaimable": "安全に解放可能 {size}",
+    "barAria": "DeepSeek Harness カテゴリ別ストレージ使用量",
+    "driveSummary": "DSH 使用 {used} · 空き {free} / 合計 {total}",
+    "filesSummary": "DSH 使用 {used} · {files} ファイル",
+    "otherCategories": "その他 {count} カテゴリ",
+    "dataDirs": "データディレクトリ",
+    "footnote": "サイズは推定値です。シンボリックリンクは辿らず、ハードリンクやクローンは重複計上される場合があります。",
+    "empty": "DeepSeek Harness のストレージデータが見つかりません。"
+  },
+  "actions": {
+    "close": "閉じる",
+    "quickCleanAll": "一括安全クリーン",
+    "recalculate": "再計算",
+    "copyPath": "パスをコピー",
+    "clean": "削除",
+    "backOverview": "概要に戻る",
+    "cleanSafeInCategory": "安全項目を削除（{size}）",
+    "clearSelection": "選択解除",
+    "deleteSelected": "選択項目を削除",
+    "delete": "削除",
+    "inspect": "詳細を見る",
+    "cancel": "キャンセル",
+    "cleaning": "削除中...",
+    "confirmDelete": "削除を実行"
+  },
+  "category": {
+    "safeReclaimable": "{size} 解放可能",
+    "cache": { "name": "一時キャッシュと更新ファイル", "desc": "画像キャッシュ、投影インデックス、ブラウザスナップショット、Desktop キャッシュ。削除後も自動再生成されます。" },
+    "sessions": { "name": "セッション履歴とアーカイブ", "desc": "ワークスペース別の会話ログ。進行中のセッションは自動保護されます。" },
+    "runtimes": { "name": "プリインストールランタイム", "desc": "Node.js・pnpm・Python の管理ランタイム。誤削除を防ぐため保護されています。" },
+    "profiles": { "name": "プロファイルと導入済みプラグイン", "desc": "desktop / web / cli などの実行環境。標準プロファイルは保護されます。" },
+    "pluginData": { "name": "サードパーティプラグインデータ", "desc": "~/.dsh 配下の拡張プラグインデータ。導入済み・残存を自動判定します。" },
+    "attachments": { "name": "添付ファイルとメディア", "desc": "会話でアップロードされた画像やファイル。削除すると過去のプレビューが表示できなくなる場合があります。" },
+    "pluginCache": { "name": "プラグインパッケージキャッシュ", "desc": "~/.dsh/plugin-cache の .tgz ファイル。参照中のパッケージは自動保護し、未使用版のみ削除できます。" },
+    "backupsLogs": { "name": "バックアップとログ", "desc": "設定バックアップ（.bak / .imported）およびクライアントログ。" },
+    "config": { "name": "設定・認証情報・スキル", "desc": "API キー、設定ファイル、AGENTS.md、Skills。削除から厳格に保護されます。" }
+  },
+  "badge": { "inUse": "使用中", "orphan": "削除可", "safe": "安全", "caution": "注意", "protected": "保護" },
+  "protected": {
+    "generic": "保護対象のため削除できません",
+    "credentials": "認証情報ファイルは厳格に保護されています",
+    "config": "コア設定ファイルは保護されています",
+    "activeProfile": "標準プロファイルは保護されています",
+    "referencedTarball": "プロファイルから参照中のため自動ロックされています",
+    "activeSession": "現在のセッションを含みます。フォルダ内で他の履歴を個別に削除できます",
+    "primaryRuntime": "主要ランタイムは保護されています"
+  },
+  "drill": {
+    "searchPlaceholder": "名前またはパスで絞り込み...",
+    "selectedCount": "{count} 件選択中 · {size}",
+    "selectAllCleanable": "削除可能な項目をすべて選択（{count}）",
+    "totalItems": "全 {count} 件",
+    "empty": "一致する項目はありません。",
+    "files": "ファイル"
+  },
+  "sort": { "size": "サイズ順", "mtime": "更新日時", "name": "名前順" },
+  "confirm": {
+    "cleanCategoryTitle": "「{category}」をクリーンアップ",
+    "cleanCategoryDesc": "{count} 件の解放可能項目（約 {size}）を安全に削除します。保護対象は削除されません。",
+    "safeAllTitle": "一括安全クリーンを実行",
+    "safeAllDesc": "キャッシュ・ログ・未使用パッケージ計 {count} 件（約 {size}）を削除します。設定・認証情報・セッションは保持されます。",
+    "deleteItemsTitle": "{count} 件の項目を削除",
+    "deleteSafeDesc": "選択した {count} 件（{size}）をディスクから完全に削除します。",
+    "deleteCautionDesc": "選択した {count} 件（{size}）を完全に削除します。この操作は取り消せません。",
+    "moreItems": "ほか {count} 件..."
+  },
+  "notice": {
+    "cleaned": "{count} ファイルを削除し、{freed} を解放しました。",
+    "cleanedWithSkipped": "{count} ファイルを削除し、{freed} を解放しました（使用中の {skipped} 件はスキップ）。"
+  }
+}

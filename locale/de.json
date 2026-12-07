@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Speicherverwaltung",
+    "description": "Analysiert den Speicherverbrauch von DeepSeek Harness nach Kategorien und bereinigt Caches, alte Plugin-Archive und Backups sicher",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": { "label": "Speicherverwaltung", "description": "Speicherverbrauch prüfen oder Caches sicher bereinigen" },
+  "menu": { "storage": "Speicherverwaltung" },
+  "modal": { "title": "Speicherverwaltung" },
+  "overview": {
+    "totalLabel": "DeepSeek Harness Gesamtbelegung",
+    "scanning": "Wird berechnet...",
+    "reclaimable": "{size} sicher freigebbar",
+    "barAria": "Speicherverteilung nach Kategorie",
+    "driveSummary": "DSH nutzt {used} · {free} frei von {total}",
+    "filesSummary": "DSH nutzt {used} · {files} Dateien",
+    "otherCategories": "{count} weitere Kategorien",
+    "dataDirs": "Datenverzeichnisse",
+    "footnote": "Größen sind Schätzwerte; Symlinks werden nicht verfolgt, Hardlinks können mehrfach gezählt werden.",
+    "empty": "Keine DeepSeek Harness Speicherdaten gefunden."
+  },
+  "actions": {
+    "close": "Schließen",
+    "quickCleanAll": "Sicher bereinigen",
+    "recalculate": "Neu berechnen",
+    "copyPath": "Pfad kopieren",
+    "clean": "Bereinigen",
+    "backOverview": "Übersicht",
+    "cleanSafeInCategory": "Sichere Elemente bereinigen ({size})",
+    "clearSelection": "Abwählen",
+    "deleteSelected": "Auswahl löschen",
+    "delete": "Löschen",
+    "inspect": "Details",
+    "cancel": "Abbrechen",
+    "cleaning": "Wird bereinigt...",
+    "confirmDelete": "Löschen bestätigen"
+  },
+  "category": {
+    "safeReclaimable": "{size} bereinigbar",
+    "cache": { "name": "Caches & Updates", "desc": "Bild-Caches, Projektionsindizes, Browser-Snapshots, Desktop-Caches und Updater-Pakete." },
+    "sessions": { "name": "Sitzungen & Archive", "desc": "Gesprächsverläufe nach Workspace gruppiert. Die aktive Sitzung bleibt geschützt." },
+    "runtimes": { "name": "Vorinstallierte Runtimes", "desc": "Verwaltete Node.js-, pnpm- und Python-Umgebungen (geschützt)." },
+    "profiles": { "name": "Profile & Plugins", "desc": "DSH-Profile und installierte Abhängigkeiten. Standardprofile sind geschützt." },
+    "pluginData": { "name": "Drittanbieter-Plugindaten", "desc": "Plugin-Datenverzeichnisse in ~/.dsh mit Statusmarkierung." },
+    "attachments": { "name": "Anhänge & Medien", "desc": "Hochgeladene Bilder und Dateien früherer Sitzungen." },
+    "pluginCache": { "name": "Plugin-Paketcache", "desc": "Zwischengespeicherte .tgz-Archive. Aktiv referenzierte Pakete sind automatisch gesperrt." },
+    "backupsLogs": { "name": "Backups & Protokolle", "desc": "Konfigurationsbackups und Client-Logs, die sicher entfernt werden können." },
+    "config": { "name": "Konfiguration & Zugangsdaten", "desc": "Zugangsdaten, AGENTS.md, Skills und Kernkonfigurationen (strikt geschützt)." }
+  },
+  "badge": { "inUse": "Aktiv", "orphan": "Bereinigbar", "safe": "Sicher", "caution": "Vorsicht", "protected": "Geschützt" },
+  "protected": {
+    "generic": "Geschütztes Element",
+    "credentials": "Zugangsdaten sind strikt geschützt",
+    "config": "Kernkonfiguration ist geschützt",
+    "activeProfile": "Standardprofil ist geschützt",
+    "referencedTarball": "Von einem installierten Profil referenziert und gesperrt",
+    "activeSession": "Enthält die aktive Sitzung",
+    "primaryRuntime": "Primäre Laufzeitumgebung ist geschützt"
+  },
+  "drill": {
+    "searchPlaceholder": "Nach Name oder Pfad filtern...",
+    "selectedCount": "{count} ausgewählt · {size}",
+    "selectAllCleanable": "Alle bereinigbaren auswählen ({count})",
+    "totalItems": "{count} Elemente",
+    "empty": "Keine passenden Elemente.",
+    "files": "Dateien"
+  },
+  "sort": { "size": "Größe", "mtime": "Geändert", "name": "Name" },
+  "confirm": {
+    "cleanCategoryTitle": "„{category}“ bereinigen",
+    "cleanCategoryDesc": "Entfernt {count} sichere Elemente (~{size}). Geschützte Dateien bleiben unberührt.",
+    "safeAllTitle": "Sichere Komplettbereinigung",
+    "safeAllDesc": "Entfernt {count} sichere Elemente (~{size}) aus Caches, Logs und ungenutzten Archiven.",
+    "deleteItemsTitle": "{count} Element(e) löschen",
+    "deleteSafeDesc": "{count} ausgewählte Elemente ({size}) dauerhaft löschen.",
+    "deleteCautionDesc": "{count} ausgewählte Elemente ({size}) dauerhaft löschen. Nicht rückgängig machbar.",
+    "moreItems": "und {count} weitere..."
+  },
+  "notice": {
+    "cleaned": "{count} Dateien gelöscht, {freed} freigegeben.",
+    "cleanedWithSkipped": "{count} Dateien gelöscht, {freed} freigegeben ({skipped} gesperrte übersprungen)."
+  }
+}

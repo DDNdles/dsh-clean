@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "title": "存储管理",
+    "description": "检测 DeepSeek Harness 全盘数据目录占用大小、分类可视化统计并安全清理缓存、旧版插件包与冗余文件，仿 ZCode 资源管理器体验",
+    "detail": "docs/DETAIL.zh.md"
+  },
+  "command": {
+    "label": "存储管理",
+    "description": "检测 DeepSeek Harness 磁盘占用或安全清理缓存"
+  },
+  "menu": {
+    "storage": "存储管理"
+  },
+  "modal": {
+    "title": "存储管理"
+  },
+  "overview": {
+    "totalLabel": "DeepSeek Harness 总占用",
+    "scanning": "正在计算...",
+    "reclaimable": "可安全释放 {size}",
+    "barAria": "DeepSeek Harness 分类存储占比",
+    "driveSummary": "DSH 占用 {used} · 剩余 {free} / 共 {total}",
+    "filesSummary": "DSH 占用 {used} · 共 {files} 个文件",
+    "otherCategories": "其余 {count} 类",
+    "dataDirs": "数据目录",
+    "footnote": "大小为估算值，符号链接未跟随，硬链接与克隆文件可能重复计算。",
+    "empty": "未检测到 DeepSeek Harness 存储数据。"
+  },
+  "actions": {
+    "close": "关闭",
+    "quickCleanAll": "一键安全清理",
+    "recalculate": "重新计算",
+    "copyPath": "复制路径",
+    "clean": "清理",
+    "backOverview": "返回总览",
+    "cleanSafeInCategory": "清理可释放项（{size}）",
+    "clearSelection": "取消选择",
+    "deleteSelected": "删除所选",
+    "delete": "删除",
+    "inspect": "查看明细",
+    "cancel": "取消",
+    "cleaning": "清理中...",
+    "confirmDelete": "确认删除"
+  },
+  "category": {
+    "safeReclaimable": "可清理 {size}",
+    "cache": {
+      "name": "临时缓存与更新包",
+      "desc": "请求图片缓存、会话投影索引、浏览器快照、Desktop 渲染缓存与待安装更新包，清理后会自动重建。"
+    },
+    "sessions": {
+      "name": "会话记录与归档",
+      "desc": "按工作区目录保存的对话历史与归档文件；可钻取查看并按需清理旧会话，当前活跃会话自动受保护。"
+    },
+    "runtimes": {
+      "name": "预装运行时",
+      "desc": "DSH 托管的 Node.js、pnpm 与 Python 主运行时环境，默认受保护以防破坏宿主运行。"
+    },
+    "profiles": {
+      "name": "运行环境与已装插件",
+      "desc": "各 Profile（desktop / web / cli 等）及其依赖目录；内置标准 Profile 受保护，可按需清理多余自定义 Profile。"
+    },
+    "pluginData": {
+      "name": "第三方插件数据",
+      "desc": "各扩展插件在 ~/.dsh 下存放的数据与运行文件，自动标记仍已安装或已卸载残留的目录。"
+    },
+    "attachments": {
+      "name": "附件与媒体对象",
+      "desc": "历史对话中上传的图片与文件对象；清理后旧会话中的对应附件预览将无法加载。"
+    },
+    "pluginCache": {
+      "name": "插件安装包缓存",
+      "desc": "~/.dsh/plugin-cache 中的 .tgz 安装包；正在被 Profile 引用的包自动锁定保护，仅清理冗余旧版本。"
+    },
+    "backupsLogs": {
+      "name": "备份与运行日志",
+      "desc": "配置升级备份（.bak / .imported）与客户端运行日志，可一键安全清理。"
+    },
+    "config": {
+      "name": "配置、凭据与技能",
+      "desc": "API 凭据、环境变量、AGENTS.md、Skills 与核心配置文件，严格受保护禁止通过清理删除。"
+    }
+  },
+  "badge": {
+    "inUse": "使用中",
+    "orphan": "可清理",
+    "safe": "可安全清理",
+    "caution": "谨慎",
+    "protected": "受保护"
+  },
+  "protected": {
+    "generic": "受保护项，无法通过存储管理直接删除",
+    "credentials": "凭据与敏感配置文件受严格保护",
+    "config": "核心配置文件受保护",
+    "activeProfile": "标准运行环境 Profile 受保护",
+    "referencedTarball": "正在被已安装 Profile 引用，已自动锁定保护",
+    "activeSession": "包含当前活跃会话，可进入目录单独清理其他历史会话",
+    "primaryRuntime": "DSH 主运行时环境受保护"
+  },
+  "drill": {
+    "searchPlaceholder": "按名称或路径筛选...",
+    "selectedCount": "已选择 {count} 项 · 共 {size}",
+    "selectAllCleanable": "全选可清理项（{count}）",
+    "totalItems": "共 {count} 项",
+    "empty": "当前筛选条件下没有可展示的条目。",
+    "files": "个文件"
+  },
+  "sort": {
+    "size": "按大小",
+    "mtime": "按时间",
+    "name": "按名称"
+  },
+  "confirm": {
+    "cleanCategoryTitle": "清理「{category}」",
+    "cleanCategoryDesc": "将安全删除该分类下 {count} 个可释放项，预计释放 {size}。受保护项与正在使用的文件不会被删除。",
+    "safeAllTitle": "一键安全清理可释放空间",
+    "safeAllDesc": "将清理全部 {count} 个可安全释放项（临时缓存、备份日志与未引用旧版插件包），预计释放 {size}。不会影响凭据、配置、会话或活跃插件。",
+    "deleteItemsTitle": "确认删除 {count} 个项目",
+    "deleteSafeDesc": "将永久删除所选的 {count} 个项目（共 {size}），文件将直接从磁盘移除。",
+    "deleteCautionDesc": "将永久删除所选的 {count} 个项目（共 {size}）。此操作不可撤销，请确认不再需要相关会话、附件或插件数据。",
+    "moreItems": "以及另外 {count} 项..."
+  },
+  "notice": {
+    "cleaned": "清理完成：已删除 {count} 个文件，释放 {freed}。",
+    "cleanedWithSkipped": "清理完成：已删除 {count} 个文件，释放 {freed}（另有 {skipped} 项被系统占用已跳过）。"
+  }
+}

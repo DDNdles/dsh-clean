@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "title": "Storage Manager",
+    "description": "Inspect DeepSeek Harness disk usage by category and safely clean caches, old plugin tarballs, backups, and unused data in a ZCode-style Resource Manager",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": {
+    "label": "Storage Manager",
+    "description": "Inspect DeepSeek Harness disk usage or safely clean caches"
+  },
+  "menu": {
+    "storage": "Storage Manager"
+  },
+  "modal": {
+    "title": "Storage Manager"
+  },
+  "overview": {
+    "totalLabel": "DeepSeek Harness Total Usage",
+    "scanning": "Calculating...",
+    "reclaimable": "{size} safely reclaimable",
+    "barAria": "DeepSeek Harness storage breakdown by category",
+    "driveSummary": "DSH uses {used} · {free} free of {total}",
+    "filesSummary": "DSH uses {used} · {files} files",
+    "otherCategories": "{count} other categories",
+    "dataDirs": "Data Directories",
+    "footnote": "Sizes are estimates; symlinks are not followed and hard links or cloned files may be counted multiple times.",
+    "empty": "No DeepSeek Harness storage data found."
+  },
+  "actions": {
+    "close": "Close",
+    "quickCleanAll": "Safe Clean All",
+    "recalculate": "Recalculate",
+    "copyPath": "Copy path",
+    "clean": "Clean",
+    "backOverview": "Overview",
+    "cleanSafeInCategory": "Clean safe items ({size})",
+    "clearSelection": "Clear",
+    "deleteSelected": "Delete Selected",
+    "delete": "Delete",
+    "inspect": "Inspect",
+    "cancel": "Cancel",
+    "cleaning": "Cleaning...",
+    "confirmDelete": "Confirm Delete"
+  },
+  "category": {
+    "safeReclaimable": "{size} cleanable",
+    "cache": {
+      "name": "Caches & Pending Updates",
+      "desc": "Request image caches, session projection indexes, browser snapshots, Electron renderer caches, and updater installers. Safely rebuilt on demand."
+    },
+    "sessions": {
+      "name": "Sessions & Archives",
+      "desc": "Conversation history grouped by workspace directory. Drill down to remove old workspaces or individual sessions while keeping the active session protected."
+    },
+    "runtimes": {
+      "name": "Preinstalled Runtimes",
+      "desc": "Managed Node.js, pnpm, and Python runtimes under dsh-runtimes. Protected to keep DeepSeek Harness operational."
+    },
+    "profiles": {
+      "name": "Profiles & Installed Plugins",
+      "desc": "DSH runtime profiles (desktop, web, cli, etc.) and their node_modules trees. Standard profiles are protected; extra custom profiles can be removed selectively."
+    },
+    "pluginData": {
+      "name": "Third-Party Plugin Data",
+      "desc": "Per-plugin data directories inside ~/.dsh, tagged as in-use or leftover based on installed profile manifests."
+    },
+    "attachments": {
+      "name": "Attachments & Media",
+      "desc": "Content-addressed uploaded images and files. Removing items may break inline previews in older conversations."
+    },
+    "pluginCache": {
+      "name": "Plugin Tarball Cache",
+      "desc": "Cached .tgz plugin archives under ~/.dsh/plugin-cache. Tarballs referenced by any profile are locked automatically; only orphan archives are quick-cleaned."
+    },
+    "backupsLogs": {
+      "name": "Backups & Logs",
+      "desc": "Configuration migration backups (.bak / .imported) and client logs that can be safely cleared."
+    },
+    "config": {
+      "name": "Config, Credentials & Skills",
+      "desc": "API credentials, environment files, AGENTS.md, skills, and core configuration files. Strictly protected from deletion."
+    }
+  },
+  "badge": {
+    "inUse": "In Use",
+    "orphan": "Cleanable",
+    "safe": "Safe",
+    "caution": "Caution",
+    "protected": "Protected"
+  },
+  "protected": {
+    "generic": "Protected item cannot be deleted from Storage Manager",
+    "credentials": "Credentials and secret files are strictly protected",
+    "config": "Core configuration files are protected",
+    "activeProfile": "Standard DSH runtime profile is protected",
+    "referencedTarball": "Referenced by an installed profile and locked automatically",
+    "activeSession": "Contains the active session; open the folder to remove other older sessions",
+    "primaryRuntime": "Managed primary runtime is protected"
+  },
+  "drill": {
+    "searchPlaceholder": "Filter by name or path...",
+    "selectedCount": "{count} selected · {size}",
+    "selectAllCleanable": "Select all cleanable ({count})",
+    "totalItems": "{count} items",
+    "empty": "No items match the current filter.",
+    "files": "files"
+  },
+  "sort": {
+    "size": "Size",
+    "mtime": "Modified",
+    "name": "Name"
+  },
+  "confirm": {
+    "cleanCategoryTitle": "Clean \"{category}\"",
+    "cleanCategoryDesc": "Safely remove {count} reclaimable items in this category (~{size}). Protected and active files are left untouched.",
+    "safeAllTitle": "Run One-Click Safe Clean",
+    "safeAllDesc": "Remove {count} safe items across caches, backups/logs, and unreferenced plugin tarballs (~{size}). Credentials, configs, sessions, and active plugins are never touched.",
+    "deleteItemsTitle": "Delete {count} item(s)",
+    "deleteSafeDesc": "Permanently remove {count} selected item(s) ({size}) from disk.",
+    "deleteCautionDesc": "Permanently remove {count} selected item(s) ({size}). This cannot be undone—make sure you no longer need these sessions, attachments, or plugin files.",
+    "moreItems": "and {count} more..."
+  },
+  "notice": {
+    "cleaned": "Cleaned {count} files and freed {freed}.",
+    "cleanedWithSkipped": "Cleaned {count} files and freed {freed} ({skipped} locked item(s) skipped)."
+  }
+}

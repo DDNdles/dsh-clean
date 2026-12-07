@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "title": "Gerenciador de Armazenamento",
+    "description": "Analisa o uso de disco do DeepSeek Harness por categoria e limpa caches, pacotes antigos e backups com segurança",
+    "detail": "docs/DETAIL.md"
+  },
+  "command": { "label": "Gerenciador de Armazenamento", "description": "Inspecionar uso de disco ou limpar caches com segurança" },
+  "menu": { "storage": "Gerenciador de Armazenamento" },
+  "modal": { "title": "Gerenciador de Armazenamento" },
+  "overview": {
+    "totalLabel": "Uso total do DeepSeek Harness",
+    "scanning": "Calculando...",
+    "reclaimable": "{size} liberáveis com segurança",
+    "barAria": "Distribuição de armazenamento por categoria",
+    "driveSummary": "DSH usa {used} · {free} livres de {total}",
+    "filesSummary": "DSH usa {used} · {files} arquivos",
+    "otherCategories": "Outras {count} categorias",
+    "dataDirs": "Diretórios de dados",
+    "footnote": "Os tamanhos são estimativas; links simbólicos não são seguidos e hard links podem ser contados mais de uma vez.",
+    "empty": "Nenhum dado de armazenamento encontrado."
+  },
+  "actions": {
+    "close": "Fechar",
+    "quickCleanAll": "Limpeza segura",
+    "recalculate": "Recalcular",
+    "copyPath": "Copiar caminho",
+    "clean": "Limpar",
+    "backOverview": "Visão geral",
+    "cleanSafeInCategory": "Limpar itens seguros ({size})",
+    "clearSelection": "Limpar seleção",
+    "deleteSelected": "Excluir selecionados",
+    "delete": "Excluir",
+    "inspect": "Explorar",
+    "cancel": "Cancelar",
+    "cleaning": "Limpando...",
+    "confirmDelete": "Confirmar exclusão"
+  },
+  "category": {
+    "safeReclaimable": "{size} limpáveis",
+    "cache": { "name": "Caches e atualizações", "desc": "Caches de imagem, índices de sessão, capturas do navegador, caches do Desktop e atualizações pendentes." },
+    "sessions": { "name": "Sessões e arquivos", "desc": "Histórico de conversas por workspace. A sessão ativa é protegida automaticamente." },
+    "runtimes": { "name": "Runtimes pré-instalados", "desc": "Runtimes gerenciados de Node.js, pnpm e Python (protegidos)." },
+    "profiles": { "name": "Perfis e plugins", "desc": "Perfis de execução e dependências instaladas. Perfis padrão são protegidos." },
+    "pluginData": { "name": "Dados de plugins", "desc": "Diretórios de dados de plugins de terceiros em ~/.dsh." },
+    "attachments": { "name": "Anexos e mídia", "desc": "Imagens e arquivos enviados em conversas anteriores." },
+    "pluginCache": { "name": "Cache de pacotes de plugins", "desc": "Pacotes .tgz em plugin-cache. Pacotes referenciados são bloqueados automaticamente." },
+    "backupsLogs": { "name": "Backups e logs", "desc": "Backups de configuração (.bak / .imported) e logs do cliente." },
+    "config": { "name": "Configurações e credenciais", "desc": "Credenciais, AGENTS.md, skills e configurações principais (protegidos)." }
+  },
+  "badge": { "inUse": "Em uso", "orphan": "Limpável", "safe": "Seguro", "caution": "Atenção", "protected": "Protegido" },
+  "protected": {
+    "generic": "Item protegido",
+    "credentials": "Credenciais estritamente protegidas",
+    "config": "Configuração essencial protegida",
+    "activeProfile": "Perfil padrão protegido",
+    "referencedTarball": "Referenciado por um perfil instalado",
+    "activeSession": "Contém a sessão ativa",
+    "primaryRuntime": "Runtime principal protegido"
+  },
+  "drill": {
+    "searchPlaceholder": "Filtrar por nome ou caminho...",
+    "selectedCount": "{count} selecionados · {size}",
+    "selectAllCleanable": "Selecionar limpáveis ({count})",
+    "totalItems": "{count} itens",
+    "empty": "Nenhum item correspondente.",
+    "files": "arquivos"
+  },
+  "sort": { "size": "Tamanho", "mtime": "Data", "name": "Nome" },
+  "confirm": {
+    "cleanCategoryTitle": "Limpar \"{category}\"",
+    "cleanCategoryDesc": "Remove {count} itens seguros (~{size}) sem afetar arquivos protegidos.",
+    "safeAllTitle": "Limpeza segura em um clique",
+    "safeAllDesc": "Remove {count} itens seguros (~{size}) de caches, logs e pacotes não utilizados.",
+    "deleteItemsTitle": "Excluir {count} item(ns)",
+    "deleteSafeDesc": "Excluir permanentemente {count} item(ns) ({size}).",
+    "deleteCautionDesc": "Excluir permanentemente {count} item(ns) ({size}). Esta ação não pode ser desfeita.",
+    "moreItems": "e mais {count}..."
+  },
+  "notice": {
+    "cleaned": "{count} arquivos removidos, {freed} liberados.",
+    "cleanedWithSkipped": "{count} arquivos removidos, {freed} liberados ({skipped} bloqueados ignorados)."
+  }
+}
