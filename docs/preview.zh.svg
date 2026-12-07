@@ -1,111 +1,106 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
-  <rect width="640" height="300" rx="14" fill="#F5F6FC" />
+  <rect width="640" height="300" rx="14" fill="#F3F4F6" />
   <!-- Left DSH conversation window with top-right menu -->
-  <rect x="20" y="20" width="256" height="260" rx="12" fill="#FFFFFF" stroke="#E4E8F5" />
+  <rect x="20" y="20" width="248" height="260" rx="14" fill="#FFFFFF" stroke="#E5E7EB" />
   <!-- Top header strip -->
-  <path d="M20 32C20 25.3726 25.3726 20 32 20H264C270.627 20 276 25.3726 276 32V52H20V32Z" fill="#F8FAFF" />
-  <line x1="20" y1="52" x2="276" y2="52" stroke="#E5E9F5" />
-  <rect x="34" y="32" width="96" height="8" rx="4" fill="#CBD5E1" />
+  <path d="M20 34C20 26.268 26.268 20 34 20H254C261.732 20 268 26.268 268 34V52H20V34Z" fill="#FAFAFA" />
+  <line x1="20" y1="52" x2="268" y2="52" stroke="#ECEEF2" />
+  <rect x="34" y="32" width="90" height="8" rx="4" fill="#D1D5DB" />
   <!-- Top-right utility storage button + ... button + rightbar icon -->
-  <rect x="196" y="26" width="22" height="20" rx="6" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2" />
-  <rect x="202" y="34" width="10" height="5" rx="1.5" stroke="#1D4ED8" stroke-width="1.3" />
-  <rect x="222" y="26" width="22" height="20" rx="6" fill="#E2E8F0" />
-  <circle cx="229" cy="36" r="1.2" fill="#334155" />
-  <circle cx="233" cy="36" r="1.2" fill="#334155" />
-  <circle cx="237" cy="36" r="1.2" fill="#334155" />
-  <rect x="248" y="26" width="18" height="20" rx="6" fill="#FFFFFF" stroke="#E2E8F0" />
-  <line x1="259" y1="30" x2="259" y2="42" stroke="#94A3B8" stroke-width="1.2" />
+  <rect x="190" y="26" width="22" height="20" rx="6" fill="#F3F4F6" stroke="#171717" stroke-width="1" />
+  <rect x="196" y="34" width="10" height="5" rx="1.5" stroke="#171717" stroke-width="1.25" />
+  <rect x="216" y="26" width="20" height="20" rx="6" fill="#ECEEF2" />
+  <circle cx="222" cy="36" r="1.1" fill="#374151" />
+  <circle cx="226" cy="36" r="1.1" fill="#374151" />
+  <circle cx="230" cy="36" r="1.1" fill="#374151" />
+  <rect x="240" y="26" width="18" height="20" rx="6" fill="#FFFFFF" stroke="#E5E7EB" />
+  <line x1="251" y1="30" x2="251" y2="42" stroke="#9CA3AF" stroke-width="1.2" />
 
   <!-- Top-right dropdown menu card -->
-  <rect x="78" y="58" width="186" height="148" rx="10" fill="#FFFFFF" stroke="#D9E2F5" />
-  <rect x="90" y="70" width="112" height="7" rx="3.5" fill="#CBD5E1" />
-  <rect x="90" y="88" width="128" height="7" rx="3.5" fill="#CBD5E1" />
-  <line x1="88" y1="106" x2="254" y2="106" stroke="#EDF1FA" />
-  <rect x="90" y="116" width="96" height="7" rx="3.5" fill="#CBD5E1" />
-  <line x1="88" y1="134" x2="254" y2="134" stroke="#EDF1FA" />
+  <rect x="74" y="58" width="182" height="148" rx="12" fill="#FFFFFF" stroke="#E5E7EB" />
+  <rect x="86" y="70" width="108" height="7" rx="3.5" fill="#D1D5DB" />
+  <rect x="86" y="88" width="124" height="7" rx="3.5" fill="#D1D5DB" />
+  <line x1="84" y1="106" x2="246" y2="106" stroke="#F1F5F9" />
+  <rect x="86" y="116" width="92" height="7" rx="3.5" fill="#D1D5DB" />
+  <line x1="84" y1="134" x2="246" y2="134" stroke="#F1F5F9" />
   <!-- Highlighted Storage Manager entry -->
-  <rect x="86" y="142" width="170" height="28" rx="7" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.2" />
-  <circle cx="101" cy="156" r="6" fill="url(#cl_pv_zh_blue)" />
-  <text x="114" y="160" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#1D4ED8">存储管理 · dsh-clean</text>
-  <text x="242" y="160" font-family="system-ui,sans-serif" font-size="11" fill="#3B82F6">↗</text>
-  <rect x="90" y="182" width="66" height="7" rx="3.5" fill="#CBD5E1" />
+  <rect x="82" y="142" width="166" height="28" rx="8" fill="#F3F4F6" />
+  <rect x="92" y="151" width="11" height="10" rx="2" stroke="#171717" stroke-width="1.3" />
+  <text x="110" y="160" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#111827">存储管理</text>
+  <text x="234" y="160" font-family="system-ui,sans-serif" font-size="11" fill="#6B7280">↗</text>
+  <rect x="86" y="182" width="64" height="7" rx="3.5" fill="#D1D5DB" />
 
   <!-- Left chat composer hint -->
-  <rect x="34" y="226" width="228" height="40" rx="10" fill="#F8FAFC" stroke="#E2E8F0" />
-  <text x="48" y="250" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#64748B">/clean</text>
-  <circle cx="244" cy="246" r="9" fill="#2563EB" />
+  <rect x="34" y="226" width="220" height="40" rx="12" fill="#FAFAFA" stroke="#E5E7EB" />
+  <text x="48" y="250" font-family="ui-monospace,Consolas,monospace" font-size="10.5" fill="#6B7280">/clean</text>
+  <circle cx="236" cy="246" r="9" fill="#171717" />
 
   <!-- Connecting arrow -->
-  <path d="M262 156H294" stroke="#3B82F6" stroke-width="2" stroke-dasharray="4 3" />
-  <path d="M290 151L296 156L290 161" stroke="#3B82F6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M258 156H286" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="3.5 3" />
+  <path d="M282 151.5L287.5 156L282 160.5" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Right Storage Manager modal (ZCode Resource Manager style) -->
-  <rect x="300" y="20" width="320" height="260" rx="12" fill="#FFFFFF" stroke="#D5DFF8" stroke-width="1.5" />
-  <!-- Modal top strip -->
-  <path d="M300 32C300 25.3726 305.373 20 312 20H608C614.627 20 620 25.3726 620 32V50H300V32Z" fill="#F8FAFF" />
-  <line x1="300" y1="50" x2="620" y2="50" stroke="#E5E9F5" />
-  <text x="314" y="39" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#0F172A">存储管理 · DeepSeek Harness</text>
-  <rect x="546" y="27" width="62" height="16" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
-  <text x="577" y="38.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#1D4ED8">重新计算</text>
+  <!-- Right Storage Manager modal (DSH native white card style) -->
+  <rect x="292" y="16" width="328" height="268" rx="16" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1" />
+  <!-- Modal header -->
+  <text x="310" y="38" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#111827">存储管理</text>
+  <rect x="528" y="24" width="58" height="20" rx="6" fill="#FFFFFF" stroke="#D1D5DB" />
+  <text x="557" y="37.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#111827">重新计算</text>
+  <text x="601" y="38.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#6B7280">×</text>
 
-  <!-- Hero total line -->
-  <text x="316" y="70" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#64748B">DeepSeek Harness 总占用</text>
-  <text x="316" y="90" font-family="system-ui,-apple-system,sans-serif" font-size="17" font-weight="700" fill="#0F172A">2.28 GB</text>
-  <rect x="394" y="76" width="96" height="16" rx="8" fill="#ECFDF5" stroke="#A7F3D0" />
-  <text x="442" y="87.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="600" fill="#059669">可安全释放 418 MB</text>
+  <!-- Card 1: DSH Summary Card (Account balanceCard style) -->
+  <rect x="308" y="52" width="296" height="68" rx="12" fill="#FFFFFF" stroke="#E5E7EB" />
+  <text x="320" y="70" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" fill="#111827">DeepSeek Harness 总占用</text>
+  <text x="320" y="81" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="8.5" fill="#9CA3AF">39,525 个文件</text>
+  <text x="592" y="76" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#111827">2.67 GB</text>
+  <line x1="320" y1="88" x2="592" y2="88" stroke="#F1F5F9" />
+  <text x="320" y="107" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#6B7280">可安全释放 742.1 MB</text>
+  <rect x="514" y="94" width="78" height="20" rx="6" fill="#171717" />
+  <text x="553" y="107.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#FFFFFF">一键安全清理</text>
 
-  <!-- Drive card with segmented bar -->
-  <rect x="314" y="100" width="292" height="82" rx="9" fill="#F8FAFC" stroke="#E2E8F0" />
-  <text x="326" y="116" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="600" fill="#334155">C:\  ·  ~/.dsh</text>
-  <!-- Multi-color segmented progress bar -->
-  <rect x="326" y="123" width="268" height="8" rx="4" fill="#E2E8F0" />
-  <rect x="326" y="123" width="84" height="8" rx="4" fill="#3B82F6" />
-  <rect x="411" y="123" width="64" height="8" fill="#22C55E" />
-  <rect x="476" y="123" width="46" height="8" fill="#8B5CF6" />
-  <rect x="523" y="123" width="32" height="8" fill="#F97316" />
-  <rect x="556" y="123" width="20" height="8" fill="#06B6D4" />
-  <rect x="577" y="123" width="17" height="8" rx="3" fill="#EC4899" />
+  <!-- Card 2: Drive breakdown card -->
+  <rect x="308" y="128" width="296" height="76" rx="12" fill="#FFFFFF" stroke="#E5E7EB" />
+  <text x="320" y="144" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="500" fill="#111827">C:\  ·  ~/.dsh</text>
+  <!-- Segmented progress bar -->
+  <rect x="320" y="151" width="272" height="7" rx="3.5" fill="#F3F4F6" />
+  <rect x="320" y="151" width="84" height="7" rx="3.5" fill="#3B82F6" />
+  <rect x="405" y="151" width="66" height="7" fill="#22C55E" />
+  <rect x="472" y="151" width="46" height="7" fill="#8B5CF6" />
+  <rect x="519" y="151" width="32" height="7" fill="#F97316" />
+  <rect x="552" y="151" width="20" height="7" fill="#06B6D4" />
+  <rect x="573" y="151" width="19" height="7" rx="3" fill="#EC4899" />
 
   <!-- Legend mini-grid -->
-  <circle cx="331" cy="146" r="3" fill="#3B82F6" />
-  <text x="339" y="149" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#475569">临时缓存</text>
-  <text x="448" y="149" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600" fill="#0F172A">418 MB</text>
+  <circle cx="324" cy="173" r="3" fill="#3B82F6" />
+  <text x="332" y="176" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#374151">临时缓存</text>
+  <text x="444" y="176" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#6B7280">708 MB</text>
 
-  <circle cx="470" cy="146" r="3" fill="#22C55E" />
-  <text x="478" y="149" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#475569">会话记录</text>
-  <text x="594" y="149" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600" fill="#0F172A">512 MB</text>
+  <circle cx="468" cy="173" r="3" fill="#22C55E" />
+  <text x="476" y="176" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#374151">会话记录</text>
+  <text x="592" y="176" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#6B7280">512 MB</text>
 
-  <circle cx="331" cy="166" r="3" fill="#8B5CF6" />
-  <text x="339" y="169" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#475569">预装运行时</text>
-  <text x="448" y="169" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600" fill="#0F172A">256 MB</text>
+  <circle cx="324" cy="191" r="3" fill="#8B5CF6" />
+  <text x="332" y="194" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#374151">预装运行时</text>
+  <text x="444" y="194" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#6B7280">256 MB</text>
 
-  <circle cx="470" cy="166" r="3" fill="#EC4899" />
-  <text x="478" y="169" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#475569">插件包缓存</text>
-  <text x="594" y="169" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="600" fill="#0F172A">36.4 MB</text>
+  <circle cx="468" cy="191" r="3" fill="#EC4899" />
+  <text x="476" y="194" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" fill="#374151">插件包缓存</text>
+  <text x="592" y="194" text-anchor="end" font-family="system-ui,sans-serif" font-size="9.5" font-weight="500" fill="#6B7280">36.4 MB</text>
 
-  <!-- Category Action Rows (ZCode Screenshot 2) -->
-  <rect x="314" y="191" width="292" height="36" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-  <rect x="324" y="199" width="20" height="20" rx="5" fill="#EFF6FF" />
-  <circle cx="334" cy="209" r="3.5" fill="#3B82F6" />
-  <text x="352" y="208" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#0F172A">临时缓存与更新包</text>
-  <text x="352" y="220" font-family="system-ui,sans-serif" font-size="9" fill="#64748B">418 MB</text>
-  <rect x="548" y="200" width="38" height="18" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
-  <text x="567" y="212" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#334155">清理</text>
-  <text x="596" y="213" font-family="system-ui,sans-serif" font-size="11" fill="#94A3B8">›</text>
+  <!-- Card 3: Unified Category Rows Card -->
+  <rect x="308" y="212" width="296" height="62" rx="12" fill="#FFFFFF" stroke="#E5E7EB" />
+  <rect x="318" y="219" width="18" height="18" rx="5" fill="#F3F4F6" />
+  <text x="344" y="227" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#111827">临时缓存与更新包</text>
+  <text x="344" y="237" font-family="system-ui,sans-serif" font-size="8.5" fill="#9CA3AF">708 MB · 可清理 708 MB</text>
+  <rect x="546" y="219" width="36" height="17" rx="5" fill="#FFFFFF" stroke="#D1D5DB" />
+  <text x="564" y="230.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9" fill="#111827">清理</text>
+  <text x="592" y="231" font-family="system-ui,sans-serif" font-size="11" fill="#9CA3AF">›</text>
 
-  <rect x="314" y="233" width="292" height="36" rx="8" fill="#FFFFFF" stroke="#E2E8F0" />
-  <rect x="324" y="241" width="20" height="20" rx="5" fill="#FDF2F8" />
-  <circle cx="334" cy="251" r="3.5" fill="#EC4899" />
-  <text x="352" y="250" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#0F172A">插件安装包缓存 · 锁定已引用</text>
-  <text x="352" y="262" font-family="system-ui,sans-serif" font-size="9" fill="#64748B">36.4 MB · 可清理 34.1 MB</text>
-  <rect x="548" y="242" width="38" height="18" rx="5" fill="#F1F5F9" stroke="#CBD5E1" />
-  <text x="567" y="254" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#334155">清理</text>
-  <text x="596" y="255" font-family="system-ui,sans-serif" font-size="11" fill="#94A3B8">›</text>
+  <line x1="308" y1="243" x2="604" y2="243" stroke="#F1F5F9" />
 
-  <defs>
-    <linearGradient id="cl_pv_zh_blue" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#69B9FF" />
-      <stop offset="1" stop-color="#324DE2" />
-    </linearGradient>
-  </defs>
+  <rect x="318" y="250" width="18" height="18" rx="5" fill="#F3F4F6" />
+  <text x="344" y="258" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#111827">插件安装包缓存 · 锁定已引用</text>
+  <text x="344" y="268" font-family="system-ui,sans-serif" font-size="8.5" fill="#9CA3AF">36.4 MB · 可清理 33.5 MB</text>
+  <rect x="546" y="250" width="36" height="17" rx="5" fill="#FFFFFF" stroke="#D1D5DB" />
+  <text x="564" y="261.5" text-anchor="middle" font-family="system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif" font-size="9" fill="#111827">清理</text>
+  <text x="592" y="262" font-family="system-ui,sans-serif" font-size="11" fill="#9CA3AF">›</text>
 </svg>

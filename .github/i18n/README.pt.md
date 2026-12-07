@@ -47,5 +47,5 @@ cd dsh-clean
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.0.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.1.tgz
 ```

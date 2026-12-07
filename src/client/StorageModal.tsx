@@ -20,7 +20,6 @@ import {
   Puzzle,
   RefreshCw,
   Search,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -111,6 +110,11 @@ export function StorageModalOverlay({
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [selectedCategoryId, subFolder]);
 
   const runScan = useCallback(
     async (force: boolean) => {
@@ -488,28 +492,29 @@ export function StorageModalOverlay({
   };
 
   return createPortal(
-    <div
-      className="dcl-backdrop"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
-    >
+    <div className="dcl-backdrop" role="presentation">
+      <div className="dcl-mask" onMouseDown={handleClose} aria-hidden="true" />
       <div
         className="dcl-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t('modal.title')}
       >
-        {/* Top bar */}
+        {/* Top bar (matches DSH Settings modal header) */}
         <div className="dcl-topbar">
           <div className="dcl-topbar-left">
-            <span className="dcl-topbar-icon">
-              <HardDrive size={15} strokeWidth={1.85} />
-            </span>
             <h2 className="dcl-topbar-title">{t('modal.title')}</h2>
           </div>
           <div className="dcl-topbar-right">
+            <button
+              type="button"
+              className="dcl-btn dcl-btn-sm"
+              onClick={() => void runScan(true)}
+              disabled={scanning || cleaning}
+            >
+              <RefreshCw size={12.5} className={scanning ? 'dcl-spin' : undefined} />
+              {t('actions.recalculate')}
+            </button>
             <button
               type="button"
               className="dcl-close-btn"
@@ -523,86 +528,82 @@ export function StorageModalOverlay({
           </div>
         </div>
 
-        {/* Body */}
-        <div className="dcl-body">
-          {error && (
-            <div className="dcl-banner dcl-banner-error" role="alert">
-              <span>{error}</span>
-              <button
-                type="button"
-                className="dcl-banner-close"
-                onClick={() => setError(null)}
-                aria-label={t('actions.close')}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
+        {/* Scrollable Body */}
+        <div className="dcl-body" ref={bodyRef}>
+          <div className="dcl-body-stack">
+            {error && (
+              <div className="dcl-banner dcl-banner-error" role="alert">
+                <span>{error}</span>
+                <button
+                  type="button"
+                  className="dcl-banner-close"
+                  onClick={() => setError(null)}
+                  aria-label={t('actions.close')}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
 
-          {notice && (
-            <div className="dcl-banner dcl-banner-success" role="status">
-              <span>{notice}</span>
-              <button
-                type="button"
-                className="dcl-banner-close"
-                onClick={() => setNotice(null)}
-                aria-label={t('actions.close')}
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
+            {notice && (
+              <div className="dcl-banner dcl-banner-success" role="status">
+                <span>{notice}</span>
+                <button
+                  type="button"
+                  className="dcl-banner-close"
+                  onClick={() => setNotice(null)}
+                  aria-label={t('actions.close')}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
 
-          {/* OVERVIEW VIEW */}
-          {!activeCategory && (
-            <>
-              {/* Hero Total & Recalculate Row */}
-              <div className="dcl-hero-row">
-                <div className="dcl-hero-left">
-                  <span className="dcl-hero-label">{t('overview.totalLabel')}</span>
-                  <div className="dcl-hero-value-line">
-                    <span className="dcl-hero-total">
+            {/* OVERVIEW VIEW */}
+            {!activeCategory && (
+              <>
+                {/* DSH-style Summary Card (mirrors Settings Account balanceCard) */}
+                <div className="dcl-card dcl-summary-card">
+                  <div className="dcl-summary-row">
+                    <div className="dcl-summary-label-group">
+                      <span className="dcl-summary-title">{t('overview.totalLabel')}</span>
+                      {scanning ? (
+                        <span className="dcl-summary-sub">
+                          <RefreshCw size={11.5} className="dcl-spin" />
+                          {t('overview.scanning')}
+                        </span>
+                      ) : snapshot ? (
+                        <span className="dcl-summary-sub">
+                          {snapshot.totalFiles.toLocaleString()} {t('drill.files')}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="dcl-summary-amount">
                       {snapshot ? formatBytes(snapshot.totalBytes) : '—'}
                     </span>
-                    {scanning ? (
-                      <span className="dcl-hero-status">
-                        <RefreshCw size={13} className="dcl-spin" />
-                        {t('overview.scanning')}
-                      </span>
-                    ) : snapshot && snapshot.reclaimableBytes > 0 ? (
-                      <span className="dcl-reclaim-pill">
-                        <Sparkles size={11} />
+                  </div>
+
+                  {snapshot && snapshot.reclaimableBytes > 0 && (
+                    <div className="dcl-summary-row">
+                      <span className="dcl-summary-muted">
                         {t('overview.reclaimable', { size: formatBytes(snapshot.reclaimableBytes) })}
                       </span>
-                    ) : null}
-                  </div>
-                </div>
-                <div className="dcl-hero-actions">
-                  {snapshot && snapshot.reclaimableBytes > 0 && (
-                    <button
-                      type="button"
-                      className="dcl-btn dcl-btn-primary"
-                      onClick={requestSafeAllClean}
-                      disabled={scanning || cleaning}
-                    >
-                      <Sparkles size={13} />
-                      {t('actions.quickCleanAll')}
-                    </button>
+                      <div className="dcl-summary-actions">
+                        <button
+                          type="button"
+                          className="dcl-btn dcl-btn-primary"
+                          onClick={requestSafeAllClean}
+                          disabled={scanning || cleaning}
+                        >
+                          {t('actions.quickCleanAll')}
+                        </button>
+                      </div>
+                    </div>
                   )}
-                  <button
-                    type="button"
-                    className="dcl-btn"
-                    onClick={() => void runScan(true)}
-                    disabled={scanning || cleaning}
-                  >
-                    <RefreshCw size={13} className={scanning ? 'dcl-spin' : undefined} />
-                    {t('actions.recalculate')}
-                  </button>
                 </div>
-              </div>
 
-              {/* Drive Breakdown Card (ZCode Resource Manager card) */}
-              <div className="dcl-card dcl-drive-card">
+                {/* Drive Breakdown Card */}
+                <div className="dcl-card dcl-drive-card">
                 <div className="dcl-drive-head">
                   <div className="dcl-drive-title">
                     <HardDrive size={15} strokeWidth={1.75} />
@@ -741,14 +742,8 @@ export function StorageModalOverlay({
                         }}
                       >
                         <div className="dcl-cat-left">
-                          <span
-                            className="dcl-cat-icon"
-                            style={{
-                              color: cat.color,
-                              background: `color-mix(in srgb, ${cat.color} 12%, transparent)`,
-                            }}
-                          >
-                            <CategoryIcon id={cat.id} size={18} />
+                          <span className="dcl-cat-icon">
+                            <CategoryIcon id={cat.id} size={17} />
                           </span>
                           <div className="dcl-cat-meta">
                             <div className="dcl-cat-name-line">
@@ -762,8 +757,8 @@ export function StorageModalOverlay({
                             <div className="dcl-cat-size-line">
                               <span>{formatBytes(cat.bytes)}</span>
                               {cat.quickCleanBytes > 0 && (
-                                <span className="dcl-badge dcl-badge-safe">
-                                  {t('category.safeReclaimable', { size: formatBytes(cat.quickCleanBytes) })}
+                                <span className="dcl-cat-reclaim-note">
+                                  · {t('category.safeReclaimable', { size: formatBytes(cat.quickCleanBytes) })}
                                 </span>
                               )}
                             </div>
@@ -827,7 +822,7 @@ export function StorageModalOverlay({
                   )}
                 </div>
 
-                <div className="dcl-drill-summary">
+                <div className="dcl-card dcl-drill-card-head">
                   <div className="dcl-drill-title-wrap">
                     <div className="dcl-drill-title-row">
                       <span className="dcl-dot" style={{ backgroundColor: activeCategory.color }} />
@@ -856,7 +851,6 @@ export function StorageModalOverlay({
                       disabled={cleaning || scanning}
                       onClick={() => requestQuickCleanCategory(activeCategory)}
                     >
-                      <Sparkles size={13} />
                       {t('actions.cleanSafeInCategory', {
                         size: formatBytes(activeCategory.quickCleanBytes),
                       })}
@@ -1114,19 +1108,26 @@ export function StorageModalOverlay({
               </div>
             </>
           )}
+          </div>
         </div>
 
         {/* 2-Step Confirmation Overlay */}
         {pendingConfirm && (
-          <div className="dcl-confirm-overlay" role="presentation">
+          <div
+            className="dcl-confirm-overlay"
+            role="presentation"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget && !cleaning) setPendingConfirm(null);
+            }}
+          >
             <div className="dcl-confirm-card" role="alertdialog" aria-modal="true">
               <div className="dcl-confirm-head">
                 <AlertTriangle
-                  size={18}
+                  size={17}
                   style={{
                     color: pendingConfirm.caution
                       ? 'var(--dsw-alias-state-danger-primary, #dc2626)'
-                      : 'var(--dsw-alias-state-business-primary, #3a7be0)',
+                      : 'var(--dsw-alias-label-secondary)',
                     flex: 'none',
                   }}
                 />
