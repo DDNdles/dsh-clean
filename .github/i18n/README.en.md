@@ -9,7 +9,7 @@
   <a href="../../package.json"><img alt="Node >=24" src="https://img.shields.io/badge/node-%E2%89%A524-3A7BE0?style=flat-square&labelColor=24292F&logo=node.js&logoColor=white" /></a>
   <a href="../../package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../src/host/service.ts"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/typescript-5.9-3A7BE0?style=flat-square&labelColor=24292F&logo=typescript&logoColor=white" /></a>
-  <a href="../../src/core/scanner.ts"><img alt="ZCode Style" src="https://img.shields.io/badge/ui-ZCode_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="../../src/client/StorageModal.tsx"><img alt="DSH Style" src="https://img.shields.io/badge/ui-DSH_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
   <img alt="DeepSeek Harness" src="../assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
@@ -34,13 +34,13 @@
 </p>
 </div>
 
-**Storage usage analyzer and safe disk cleaner for DeepSeek Harness (DSH).** Inspired by the **ZCode Resource Manager** storage view, `dsh-clean` mounts directly into DSH's **top-right header action bar and `...` menu** (plus `/clean`), scanning `~/.dsh`, Desktop renderer caches, and pending updater archives into a color-coded segmented usage bar with drill-down inspection and reference-aware safe cleanup.
+**Storage usage analyzer and safe disk cleaner for DeepSeek Harness (DSH).** Combining the storage analysis workflow of **ZCode Resource Manager** with a **native DSH Settings-style UI**, `dsh-clean` mounts directly into DSH's **top-right `...` menu** (plus `/clean`), scanning `~/.dsh`, Desktop renderer caches, and pending updater archives into a color-coded segmented usage bar with drill-down inspection and reference-aware safe cleanup.
 
 <p align="center">
   <img alt="Storage Manager UI preview" src="../../docs/preview.svg" width="100%" />
 </p>
 
-> **Design scope & attribution**: Zero custom session event types and zero extra sidebar pages—entries live cleanly inside DSH's top-right header toolbar and `...` menu, opening a theme-aware portal modal via `shell.overlay`. All deletions enforce strict `realpath` containment and active-reference protection on the host. Storage layout is inspired by ZCode's Resource Manager; see [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) and [LICENSE](../../LICENSE).
+> **Design scope & attribution**: Zero custom session event types and zero extra header/sidebar clutter—the entry lives cleanly inside DSH's top-right `...` menu, opening a native DSH-style, theme-aware portal modal via `shell.overlay`. All deletions enforce strict `realpath` containment and active-reference protection on the host. Storage breakdown workflow is inspired by ZCode's Resource Manager; see [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) and [LICENSE](../../LICENSE).
 
 <img alt="01" src="../assets/route-01.svg" width="100%" />
 
@@ -51,7 +51,7 @@
 | **Scanner & Classifier** | `src/core/scanner.ts` + `roots.ts` + `format.ts` | Cross-platform discovery of `~/.dsh`, Desktop `userData`, and updater directories; native Node 24 `fs.statfs` volume metrics and bounded-concurrency `lstat` traversal (no symlink following) into 9 non-overlapping buckets |
 | **Safety Guard & Cleaner** | `src/core/safety.ts` + `cleaner.ts` | Parses `profiles/*/package.json` `file:` references to lock active `.tgz` archives; enforces `realpath` containment and locked subtrees for credentials, configs, runtimes, standard profiles, and active sessions; skips locked files gracefully |
 | **Host RPC & Command** | `src/host/service.ts` + `rpc.ts` + `command.ts` | Exposes the `dshClean` Typert remote service (`snapshot`, `scan`, `listChildren`, `cleanCategory`, `cleanSafeAll`, `deletePaths`) with owner authorization checks on mutating calls, plus the `/clean` slash command |
-| **Top-Right Entry & UI** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | Registers into both `conversation.session.header.utilities` and the `sessionHeader` (`...`) menu; delivers a ZCode-style segmented drive card, category list with inline `Clean` buttons, drill-down explorer, and 2-step confirmation |
+| **Top-Right Entry & UI** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | Registers into the top-right `sessionHeader` (`...`) menu; delivers a native DSH-style segmented drive card, category list with inline `Clean` buttons, drill-down explorer, and 2-step confirmation |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
 
@@ -99,7 +99,7 @@ node scripts/verify-profile.mjs --profile desktop
 
 | Capability / Surface | Location | Details |
 | --- | --- | --- |
-| **Top-Right Dual Entry** | Conversation header & `...` menu | Adds **Storage Manager** to the top-right `...` dropdown and a compact drive icon button beside it |
+| **Top-Right `...` Menu Entry** | Conversation top-right `...` menu | Adds **Storage Manager** inside the top-right `...` dropdown, keeping both header bar and sidebar uncluttered |
 | **Segmented Volume Card** | Storage Manager overview | Displays total DSH usage, volume free/total capacity, interactive color-coded usage bar, category legend, and copyable data root paths |
 | **Inline Quick Clean** | Category rows & header button | Offers 1-click safe cleanup for caches/updates, orphan plugin tarballs, and backups/logs |
 | **Multi-Level Drill-Down** | Click any category row `>` | Filter, sort by size/date/name, decode session workspace names, and inspect subdirectories (e.g. individual sessions or plugin folders) |
@@ -124,7 +124,7 @@ dsh-clean/
 ├── src/
 │   ├── core/                     # Root discovery, 9-bucket async scanner, safety guard, reference inspector, graceful cleaner
 │   ├── host/                     # Cordis entry, dshClean Typert RPC service, and /clean slash command
-│   └── client/                   # Top-right header & menu entries, ZCode-style Storage Manager modal, drill-down & confirm UI
+│   └── client/                   # Top-right ... menu entry, native DSH-style Storage Manager modal, drill-down & confirm UI
 ├── locale/                       # 8 DSH interface locales (zh / en / ja / de / es / fr / pt / ru)
 ├── docs/                         # DSH plugin detail docs & vector previews (DETAIL.zh.md / DETAIL.md / preview*.svg)
 ├── scripts/                      # build / verify / verify-profile

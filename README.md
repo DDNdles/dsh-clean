@@ -9,7 +9,7 @@
   <a href="package.json"><img alt="Node >=24" src="https://img.shields.io/badge/node-%E2%89%A524-3A7BE0?style=flat-square&labelColor=24292F&logo=node.js&logoColor=white" /></a>
   <a href="package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="src/host/service.ts"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/typescript-5.9-3A7BE0?style=flat-square&labelColor=24292F&logo=typescript&logoColor=white" /></a>
-  <a href="src/core/scanner.ts"><img alt="ZCode Style" src="https://img.shields.io/badge/ui-ZCode_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="src/client/StorageModal.tsx"><img alt="DSH Style" src="https://img.shields.io/badge/ui-DSH_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
   <img alt="DeepSeek Harness" src=".github/assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
@@ -34,13 +34,13 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 的**全盘存储占用分析与安全清理插件**。仿照 **ZCode 资源管理器** 的存储视图体验，直接将入口融入 DSH 对话页**右上角操作栏与 `...` 菜单**（同时支持 `/clean` 命令）：一键扫描 `~/.dsh` 及 Desktop 渲染缓存与更新包目录，以多色分段进度条、9 大类占比统计、逐项钻取排查与智能引用保护，让你安全精准地释放磁盘空间。
+面向 **DeepSeek Harness (DSH)** 的**全盘存储占用分析与安全清理插件**。借鉴 **ZCode 资源管理器** 的存储分析体验并采用 **DSH 原生设置风** 界面，直接将入口融入 DSH 对话页右上角 **`...` 菜单**（同时支持 `/clean` 命令）：一键扫描 `~/.dsh` 及 Desktop 渲染缓存与更新包目录，以多色分段进度条、9 大类占比统计、逐项钻取排查与智能引用保护，让你安全精准地释放磁盘空间。
 
 <p align="center">
   <img alt="存储管理界面预览" src="docs/preview.zh.svg" width="100%" />
 </p>
 
-> **设计边界与致谢**：插件坚持零自定义会话事件类型与最小侵入原则——入口直接挂载至 DSH 对话页右上角操作区与 `...` 菜单（不额外占用左侧边栏页面），弹窗通过 `shell.overlay` Portal 渲染自适应亮/暗色主题；所有删除操作均在宿主机经过严格路径边界、符号链接逃逸校验与引用锁定保护。界面布局致敬 ZCode 资源管理器存储视图，完整归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [LICENSE](LICENSE)。
+> **设计边界与致谢**：插件坚持零自定义会话事件类型与最小侵入原则——入口直接挂载至 DSH 对话页右上角 `...` 菜单（不额外占用顶栏图标与左侧边栏页面），弹窗通过 `shell.overlay` Portal 渲染原生 DSH 风格卡片并自适应亮/暗色主题；所有删除操作均在宿主机经过严格路径边界、符号链接逃逸校验与引用锁定保护。功能灵感致敬 ZCode 资源管理器存储视图，完整归属见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [LICENSE](LICENSE)。
 
 <img alt="01" src=".github/assets/route-01.svg" width="100%" />
 
@@ -128,7 +128,7 @@ dsh-clean/
 ├── src/
 │   ├── core/                     # 纯领域引擎：多根目录发现、9 大类并发扫描、安全护栏、引用检测与优雅删除器
 │   ├── host/                     # Cordis 插件入口、dshClean Typert RPC 远程服务与 /clean 斜杠命令
-│   └── client/                   # 右上角菜单与按钮入口、ZCode 风格存储管理弹窗、多级钻取与二次确认组件
+│   └── client/                   # 右上角 ... 菜单入口、原生 DSH 风格存储管理弹窗、多级钻取与二次确认组件
 ├── locale/                       # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                         # DSH 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md / preview*.svg）
 ├── scripts/                      # build / verify / verify-profile

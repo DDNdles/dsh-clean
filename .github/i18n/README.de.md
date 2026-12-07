@@ -9,7 +9,7 @@
   <a href="../../package.json"><img alt="Node >=24" src="https://img.shields.io/badge/node-%E2%89%A524-3A7BE0?style=flat-square&labelColor=24292F&logo=node.js&logoColor=white" /></a>
   <a href="../../package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../src/host/service.ts"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/typescript-5.9-3A7BE0?style=flat-square&labelColor=24292F&logo=typescript&logoColor=white" /></a>
-  <a href="../../src/core/scanner.ts"><img alt="ZCode Style" src="https://img.shields.io/badge/ui-ZCode_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="../../src/client/StorageModal.tsx"><img alt="DSH Style" src="https://img.shields.io/badge/ui-DSH_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
   <img alt="DeepSeek Harness" src="../assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
@@ -27,7 +27,7 @@
 </p>
 </div>
 
-**Speicheranalyse- und sicheres Bereinigungs-Plugin für DeepSeek Harness (DSH).** Direkt im oberen rechten Header und im `...`-Menü integriert (sowie über `/clean`), visualisiert `dsh-clean` die Belegung von `~/.dsh`, Desktop-Caches und Updater-Paketen im Stil des ZCode Resource Managers.
+**Speicheranalyse- und sicheres Bereinigungs-Plugin für DeepSeek Harness (DSH).** Direkt im oberen rechten `...`-Menü integriert (sowie über `/clean`), visualisiert `dsh-clean` die Belegung von `~/.dsh`, Desktop-Caches und Updater-Paketen im nativen DSH-Design.
 
 <p align="center">
   <img alt="Speicherverwaltung Vorschau" src="../../docs/preview.svg" width="100%" />
@@ -35,7 +35,7 @@
 
 ## Highlights
 
-- **Einstieg oben rechts**: Kompakter Button neben `...` sowie Eintrag im `...`-Menü (`sessionHeader`) ohne zusätzliche Seitenleiste.
+- **Einstieg oben rechts**: Direkter Eintrag im `...`-Menü (`sessionHeader`) ohne zusätzliche Header-Icons oder Seitenleiste.
 - **9 Kategorien & Laufwerksbalken**: Live-Messung per Node 24 `fs.statfs` und `lstat` (ohne Symlink-Verfolgung), inklusive Drill-Down-Explorer.
 - **Intelligenter Schutz**: Referenziert genutzte `.tgz`-Pakete aus `profiles/*/package.json` werden automatisch gesperrt; Zugangsdaten, Kernkonfigurationen, Standardprofile und die aktive Sitzung bleiben geschützt.
 

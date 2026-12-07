@@ -9,7 +9,7 @@
   <a href="../../package.json"><img alt="Node >=24" src="https://img.shields.io/badge/node-%E2%89%A524-3A7BE0?style=flat-square&labelColor=24292F&logo=node.js&logoColor=white" /></a>
   <a href="../../package.json"><img alt="DSH 0.2.x" src="https://img.shields.io/badge/dsh-0.2.x-3A7BE0?style=flat-square&labelColor=24292F" /></a>
   <a href="../../src/host/service.ts"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/typescript-5.9-3A7BE0?style=flat-square&labelColor=24292F&logo=typescript&logoColor=white" /></a>
-  <a href="../../src/core/scanner.ts"><img alt="ZCode Style" src="https://img.shields.io/badge/ui-ZCode_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
+  <a href="../../src/client/StorageModal.tsx"><img alt="DSH Style" src="https://img.shields.io/badge/ui-DSH_style-3A7BE0?style=flat-square&labelColor=24292F" /></a>
 </p>
 <p>
   <img alt="DeepSeek Harness" src="../assets/logo-dsh.png" width="22" height="22" align="absmiddle" />
@@ -27,7 +27,7 @@
 </p>
 </div>
 
-**Анализатор дискового пространства и безопасная очистка для DeepSeek Harness (DSH).** Встроен в правый верхний угол и меню `...` (а также `/clean`) и выполнен в стиле диспетчера ресурсов ZCode.
+**Анализатор дискового пространства и безопасная очистка для DeepSeek Harness (DSH).** Встроен в меню `...` в правом верхнем углу (а также `/clean`) и выполнен в нативном стиле DSH.
 
 <p align="center">
   <img alt="Предпросмотр диспетчера хранилища" src="../../docs/preview.svg" width="100%" />
@@ -35,7 +35,7 @@
 
 ## Возможности
 
-- **Точка входа в правом верхнем углу**: Компактная кнопка рядом с `...` и пункт в выпадающем меню `sessionHeader`.
+- **Точка входа в правом верхнем углу**: Пункт в выпадающем меню `...` (`sessionHeader`) без лишних иконок в шапке и боковой панели.
 - **9 категорий и сегментированная шкала**: Сканирует `~/.dsh`, кэш Desktop и установщики обновлений с детализацией по элементам.
 - **Умная защита**: Автоматически блокирует используемые `.tgz` из `profiles/*/package.json`, учётные данные, стандартные профили и активную сессию.
 
