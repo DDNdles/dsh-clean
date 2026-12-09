@@ -27,7 +27,7 @@
 </p>
 </div>
 
-**Анализатор дискового пространства и безопасная очистка для DeepSeek Harness (DSH).** Встроен в меню `...` в правом верхнем углу (а также `/clean`) и выполнен в нативном стиле DSH.
+**Анализатор дискового пространства и безопасная очистка для DeepSeek Harness (DSH).** Встроен в меню `...` в правом верхнем углу и выполнен в нативном стиле DSH.
 
 <p align="center">
   <img alt="Предпросмотр диспетчера хранилища" src="../../docs/preview.svg" width="100%" />
@@ -47,5 +47,5 @@ cd dsh-clean
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
 ```

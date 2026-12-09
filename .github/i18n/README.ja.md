@@ -34,7 +34,7 @@
 </p>
 </div>
 
-**DeepSeek Harness (DSH)** 向けの**ストレージ容量分析・安全クリーンアッププラグイン**です。**ZCode リソースマネージャー**の分析体験に **DSH ネイティブ設定風 UI** を組み合わせ、DSH 右上の `...` メニュー（および `/clean` コマンド）に統合。`~/.dsh` や Desktop キャッシュ・更新ファイルを 9 カテゴリで可視化し安全に解放します。
+**DeepSeek Harness (DSH)** 向けの**ストレージ容量分析・安全クリーンアッププラグイン**です。**ZCode リソースマネージャー**の分析体験に **DSH ネイティブ設定風 UI** を組み合わせ、DSH 右上の `...` メニューに統合。`~/.dsh` や Desktop キャッシュ・更新ファイルを 9 カテゴリで可視化し安全に解放します。
 
 <p align="center">
   <img alt="ストレージ管理プレビュー" src="../../docs/preview.svg" width="100%" />
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **スキャンと分類** | `src/core/scanner.ts` + `roots.ts` | `~/.dsh`・Desktop `userData`・アップデータを自動検出し、Node 24 `fs.statfs` と `lstat` で 9 カテゴリに重複なく集計 |
 | **安全ガードと削除** | `src/core/safety.ts` + `cleaner.ts` | `profiles/*/package.json` を解析して参照中の `.tgz` をロック。認証情報・標準プロファイル・進行中セッションを厳格保護 |
-| **ホスト RPC とコマンド** | `src/host/rpc.ts` + `command.ts` | `dshClean` Typert RPC と `/clean` スラッシュコマンドを提供 |
+| **ホスト RPC** | `src/host/service.ts` + `rpc.ts` | `dshClean` Typert RPC を提供 |
 | **右上入口とモーダル UI** | `src/client/index.tsx` + `StorageModal.tsx` | 右上 `...` メニューからネイティブ DSH スタイルのセグメントバーとドリルダウン管理画面を起動 |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -63,7 +63,7 @@ cd dsh-clean
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
 ```
 
 Desktop クライアントでは **設定 → プラグイン → ファイルからインストール** で `.tgz` を選択してください。
@@ -86,4 +86,4 @@ Desktop クライアントでは **設定 → プラグイン → ファイル�
 
 ## リポジトリ構成
 
-`src/core/`（スキャン・分類・安全検証・削除）、`src/host/`（Cordis ホスト・RPC・`/clean`）、`src/client/`（右上入口・モーダル UI）、`locale/`（8 言語）、`docs/`、`tests/`。
+`src/core/`（スキャン・分類・安全検証・削除）、`src/host/`（Cordis ホスト・RPC）、`src/client/`（右上入口・モーダル UI）、`locale/`（8 言語）、`docs/`、`tests/`。

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decodeSessionDirName, extractDriveLabel, formatBytes } from '../src/core/format.js';
-import { discoverDshRoots } from '../src/core/roots.js';
+import { discoverDshRoots, ELECTRON_UPDATER_CACHE_DIR_NAME, resolveDesktopUpdaterPath } from '../src/core/roots.js';
 
 describe('format helpers', () => {
   test('formatBytes uses binary units matching OS / ZCode Resource Manager style', () => {
@@ -30,6 +30,19 @@ describe('format helpers', () => {
   test('extractDriveLabel extracts volume label per platform', () => {
     expect(extractDriveLabel('C:\\Users\\demo\\.dsh', 'win32')).toBe('C:\\');
     expect(extractDriveLabel('/home/demo/.dsh', 'linux')).toBe('/');
+  });
+
+  test('resolveDesktopUpdaterPath matches electron-builder updaterCacheDirName across platforms', () => {
+    expect(ELECTRON_UPDATER_CACHE_DIR_NAME).toBe('@deepseek-aidsh-desktop-updater');
+    expect(resolveDesktopUpdaterPath('win32', { LOCALAPPDATA: 'C:\\Users\\demo\\AppData\\Local' }, 'C:\\Users\\demo')).toBe(
+      path.join('C:\\Users\\demo\\AppData\\Local', '@deepseek-aidsh-desktop-updater'),
+    );
+    expect(resolveDesktopUpdaterPath('darwin', {}, '/Users/demo')).toBe(
+      path.join('/Users/demo', 'Library', 'Caches', '@deepseek-aidsh-desktop-updater'),
+    );
+    expect(resolveDesktopUpdaterPath('linux', { XDG_CACHE_HOME: '/home/demo/.cache' }, '/home/demo')).toBe(
+      path.join('/home/demo/.cache', '@deepseek-aidsh-desktop-updater'),
+    );
   });
 
   test('discoverDshRoots isolates custom dshHome without leaking host desktop dirs by default', async () => {

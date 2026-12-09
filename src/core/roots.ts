@@ -52,6 +52,14 @@ export function resolveDesktopUserDataPath(
   return path.join(configHome, '@deepseek-ai', 'dsh-desktop');
 }
 
+/**
+ * electron-builder generates `updaterCacheDirName` in `app-update.yml` by
+ * stripping `/` from the scoped npm package name (`@deepseek-ai/dsh-desktop`
+ * -> `@deepseek-aidsh-desktop-updater`). This is intentionally a single path
+ * segment without a separator, not a missing comma typo.
+ */
+export const ELECTRON_UPDATER_CACHE_DIR_NAME = '@deepseek-aidsh-desktop-updater';
+
 export function resolveDesktopUpdaterPath(
   platform: NodeJS.Platform = process.platform,
   env: Record<string, string | undefined> = process.env,
@@ -59,13 +67,30 @@ export function resolveDesktopUpdaterPath(
 ): string {
   if (platform === 'win32') {
     const localAppData = env.LOCALAPPDATA?.trim() || path.join(homeDir, 'AppData', 'Local');
-    return path.join(localAppData, '@deepseek-aidsh-desktop-updater');
+    return path.join(localAppData, ELECTRON_UPDATER_CACHE_DIR_NAME);
   }
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Caches', '@deepseek-ai', 'dsh-desktop-updater');
+    return path.join(homeDir, 'Library', 'Caches', ELECTRON_UPDATER_CACHE_DIR_NAME);
   }
   const cacheHome = env.XDG_CACHE_HOME?.trim() || path.join(homeDir, '.cache');
-  return path.join(cacheHome, '@deepseek-ai', 'dsh-desktop-updater');
+  return path.join(cacheHome, ELECTRON_UPDATER_CACHE_DIR_NAME);
+}
+
+export function resolveDesktopUpdaterCandidates(
+  platform: NodeJS.Platform = process.platform,
+  env: Record<string, string | undefined> = process.env,
+  homeDir: string = os.homedir(),
+): string[] {
+  const primary = resolveDesktopUpdaterPath(platform, env, homeDir);
+  if (platform === 'win32') {
+    return [primary];
+  }
+  // On macOS/Linux also check scoped fallback in case a custom build splits the scope segment.
+  const fallback =
+    platform === 'darwin'
+      ? path.join(homeDir, 'Library', 'Caches', '@deepseek-ai', 'dsh-desktop-updater')
+      : path.join(env.XDG_CACHE_HOME?.trim() || path.join(homeDir, '.cache'), '@deepseek-ai', 'dsh-desktop-updater');
+  return [primary, fallback];
 }
 
 export async function discoverDshRoots(options: DiscoverRootsOptions = {}): Promise<DiscoveredRoot[]> {
@@ -104,12 +129,15 @@ export async function discoverDshRoots(options: DiscoverRootsOptions = {}): Prom
       alwaysInclude: false,
     });
   } else if (includeDesktop) {
-    candidates.push({
-      id: 'desktop-updater',
-      kind: 'desktopUpdater',
-      dir: path.resolve(resolveDesktopUpdaterPath(platform, env, homeDir)),
-      alwaysInclude: false,
-    });
+    const updaterDirs = resolveDesktopUpdaterCandidates(platform, env, homeDir);
+    for (let i = 0; i < updaterDirs.length; i += 1) {
+      candidates.push({
+        id: i === 0 ? 'desktop-updater' : `desktop-updater-${i}`,
+        kind: 'desktopUpdater',
+        dir: path.resolve(updaterDirs[i]),
+        alwaysInclude: false,
+      });
+    }
   }
 
   const seen = new Set<string>();

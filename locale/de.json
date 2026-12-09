@@ -4,7 +4,6 @@
     "description": "Analysiert den Speicherverbrauch von DeepSeek Harness nach Kategorien und bereinigt Caches, alte Plugin-Archive und Backups sicher",
     "detail": "docs/DETAIL.md"
   },
-  "command": { "label": "Speicherverwaltung", "description": "Speicherverbrauch prüfen oder Caches sicher bereinigen" },
   "menu": { "storage": "Speicherverwaltung" },
   "modal": { "title": "Speicherverwaltung" },
   "overview": {

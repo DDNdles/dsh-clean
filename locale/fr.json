@@ -4,7 +4,6 @@
     "description": "Analyse l'espace disque utilisé par DeepSeek Harness par catégorie et nettoie en toute sécurité caches, anciens paquets et journaux",
     "detail": "docs/DETAIL.md"
   },
-  "command": { "label": "Gestionnaire de stockage", "description": "Inspecter l'utilisation du disque ou nettoyer les caches" },
   "menu": { "storage": "Gestionnaire de stockage" },
   "modal": { "title": "Gestionnaire de stockage" },
   "overview": {

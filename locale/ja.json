@@ -4,10 +4,6 @@
     "description": "DeepSeek Harness のディスク使用量をカテゴリ別に可視化し、キャッシュや古いプラグインパッケージを安全に削除するリソースマネージャー",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "ストレージ管理",
-    "description": "DeepSeek Harness のディスク使用量を確認またはキャッシュを安全に削除"
-  },
   "menu": { "storage": "ストレージ管理" },
   "modal": { "title": "ストレージ管理" },
   "overview": {

@@ -5,11 +5,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { Context } from '@deepseek-ai/cordis';
 import { TypertRegistry } from '@deepseek-ai/dsh-typert-registry';
 import { TypertGatewayService } from '@deepseek-ai/dsh-api-gateway';
-import { registerCleanCommand } from '../src/host/command.js';
 import { CleanRpcService } from '../src/host/rpc.js';
 import { StorageCleanService } from '../src/host/service.js';
 
-describe('CleanRpcService and /clean slash command', () => {
+describe('CleanRpcService', () => {
   let tmpHome: string;
   let service: StorageCleanService;
 
@@ -53,34 +52,6 @@ describe('CleanRpcService and /clean slash command', () => {
     currentPeer = { principal: { kind: 'owner' }, interactions: 'answer' };
     const cleaned = await rpc.cleanSafeAll({}, new AbortController().signal);
     expect((cleaned as any).freedBytes).toBe(4096);
-  });
-
-  test('/clean command handles status, scan, dry-run safe, and safe --yes', async () => {
-    let registered: any = null;
-    const fakeCtx = {
-      commands: {
-        register: (def: any) => {
-          registered = def;
-          return () => undefined;
-        },
-      },
-    };
-    registerCleanCommand(fakeCtx, service);
-    expect(registered).toBeTruthy();
-    expect(registered.name).toBe('clean');
-
-    const statusRes = await registered.handler({ rawInput: 'status' });
-    expect(statusRes.kind).toBe('success');
-    expect(statusRes.text).toContain('dsh-clean');
-
-    const dryRes = await registered.handler({ rawInput: 'safe' });
-    expect(dryRes.kind).toBe('success');
-    expect(dryRes.text).toContain('Dry-run');
-    expect(fs.existsSync(path.join(tmpHome, 'cache', 'tmp', 'junk.bin'))).toBe(true);
-
-    const execRes = await registered.handler({ rawInput: 'safe --yes' });
-    expect(execRes.kind).toBe('success');
-    expect(execRes.text).toContain('Cleaned');
     expect(fs.existsSync(path.join(tmpHome, 'cache', 'tmp', 'junk.bin'))).toBe(false);
     expect(fs.existsSync(path.join(tmpHome, '.credentials.yaml'))).toBe(true);
   });

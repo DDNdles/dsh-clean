@@ -4,7 +4,6 @@
     "description": "Analisa o uso de disco do DeepSeek Harness por categoria e limpa caches, pacotes antigos e backups com segurança",
     "detail": "docs/DETAIL.md"
   },
-  "command": { "label": "Gerenciador de Armazenamento", "description": "Inspecionar uso de disco ou limpar caches com segurança" },
   "menu": { "storage": "Gerenciador de Armazenamento" },
   "modal": { "title": "Gerenciador de Armazenamento" },
   "overview": {

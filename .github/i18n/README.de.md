@@ -27,7 +27,7 @@
 </p>
 </div>
 
-**Speicheranalyse- und sicheres Bereinigungs-Plugin für DeepSeek Harness (DSH).** Direkt im oberen rechten `...`-Menü integriert (sowie über `/clean`), visualisiert `dsh-clean` die Belegung von `~/.dsh`, Desktop-Caches und Updater-Paketen im nativen DSH-Design.
+**Speicheranalyse- und sicheres Bereinigungs-Plugin für DeepSeek Harness (DSH).** Direkt im oberen rechten `...`-Menü integriert, visualisiert `dsh-clean` die Belegung von `~/.dsh`, Desktop-Caches und Updater-Paketen im nativen DSH-Design.
 
 <p align="center">
   <img alt="Speicherverwaltung Vorschau" src="../../docs/preview.svg" width="100%" />
@@ -47,5 +47,5 @@ cd dsh-clean
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
 ```

@@ -34,7 +34,7 @@
 </p>
 </div>
 
-面向 **DeepSeek Harness (DSH)** 的**全盘存储占用分析与安全清理插件**。借鉴 **ZCode 资源管理器** 的存储分析体验并采用 **DSH 原生设置风** 界面，直接将入口融入 DSH 对话页右上角 **`...` 菜单**（同时支持 `/clean` 命令）：一键扫描 `~/.dsh` 及 Desktop 渲染缓存与更新包目录，以多色分段进度条、9 大类占比统计、逐项钻取排查与智能引用保护，让你安全精准地释放磁盘空间。
+面向 **DeepSeek Harness (DSH)** 的**全盘存储占用分析与安全清理插件**。借鉴 **ZCode 资源管理器** 的存储分析体验并采用 **DSH 原生设置风** 界面，直接将入口融入 DSH 对话页右上角 **`...` 菜单**：一键扫描 `~/.dsh` 及 Desktop 渲染缓存与更新包目录，以多色分段进度条、9 大类占比统计、逐项钻取排查与智能引用保护，让你安全精准地释放磁盘空间。
 
 <p align="center">
   <img alt="存储管理界面预览" src="docs/preview.zh.svg" width="100%" />
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **扫描与分类引擎** | `src/core/scanner.ts` + `roots.ts` + `format.ts` | 跨平台自动发现 `~/.dsh`、Desktop `userData` 与 `updater` 目录；通过 Node 24 原生 `fs.statfs` 读取卷总容量/剩余空间，以受控并发与不跟随符号链接的 `lstat` 遍历完成 9 大类零重复归类 |
 | **安全护栏与清理器** | `src/core/safety.ts` + `cleaner.ts` | 解析全部 `profiles/*/package.json` 的 `file:` 引用锁定活跃 `.tgz`；严格执行 `realpath` 路径沙箱与受保护子树校验，禁止误删凭据、配置、主运行时、标准 Profile 与活跃会话；遇到 Windows 文件占用自动跳过并汇报 |
-| **宿主 RPC 与命令** | `src/host/service.ts` + `rpc.ts` + `command.ts` | 暴露 `dshClean` Typert 远程服务（`snapshot` / `scan` / `listChildren` / `cleanCategory` / `cleanSafeAll` / `deletePaths`），全部写接口强制校验 `owner` 权限；同步注册 `/clean` 斜杠命令 |
+| **宿主 RPC 服务** | `src/host/service.ts` + `rpc.ts` | 暴露 `dshClean` Typert 远程服务（`snapshot` / `scan` / `listChildren` / `cleanCategory` / `cleanSafeAll` / `deletePaths`），全部写接口强制校验 `owner` 权限 |
 | **右上角原生入口与弹窗** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | 挂载至右上角 `sessionHeader`（`...`）下拉菜单；采用原生 DSH 极简卡片风格，提供分段进度条、分类图例、数据目录复制、多级钻取与二次确认清理弹窗 |
 
 <img alt="02" src=".github/assets/route-02.svg" width="100%" />
@@ -67,7 +67,7 @@
 
 ### 安装插件
 
-可直接从 [Releases](https://github.com/DDNdles/dsh-clean/releases) 下载最新 `dsh-clean-0.1.2.tgz`，或从源码自行构建打包：
+可直接从 [Releases](https://github.com/DDNdles/dsh-clean/releases) 下载最新 `dsh-clean-0.1.3.tgz`，或从源码自行构建打包：
 
 ```bash
 git clone https://github.com/DDNdles/dsh-clean.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **方式一：CLI / Web profile 安装**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,13 +89,11 @@ node scripts/verify-profile.mjs --profile web
 在客户端 **设置 → 插件 → 从文件安装** 中选择 `.tgz` 包，或在客户端退出后使用内置 CLI 安装并重启：
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.2.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.3.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
-安装重启后即刻自动生效：
-1. 点击对话页右上角 **`...` 菜单 → 存储管理**，即可打开原生 DSH 风格的存储管理器弹窗。
-2. 在任意对话中也可输入 `/clean`、`/clean scan`、`/clean safe`（预览）或 `/clean safe --yes`（执行安全清理）。
+安装重启后即刻自动生效：点击对话页右上角 **`...` 菜单 → 存储管理**，即可打开原生 DSH 风格的存储管理器弹窗。
 
 <img alt="03" src=".github/assets/route-03.svg" width="100%" />
 
@@ -127,7 +125,7 @@ node scripts/verify-profile.mjs --profile desktop
 dsh-clean/
 ├── src/
 │   ├── core/                     # 纯领域引擎：多根目录发现、9 大类并发扫描、安全护栏、引用检测与优雅删除器
-│   ├── host/                     # Cordis 插件入口、dshClean Typert RPC 远程服务与 /clean 斜杠命令
+│   ├── host/                     # Cordis 插件入口与 dshClean Typert RPC 远程服务
 │   └── client/                   # 右上角 ... 菜单入口、原生 DSH 风格存储管理弹窗、多级钻取与二次确认组件
 ├── locale/                       # 8 门 DSH 界面语言包（zh / en / ja / de / es / fr / pt / ru）
 ├── docs/                         # DSH 插件详情页文档与矢量预览图（DETAIL.zh.md / DETAIL.md / preview*.svg）
@@ -136,9 +134,9 @@ dsh-clean/
 ```
 
 <details>
-<summary>展开查看 9 大存储分类与 /clean 命令一览</summary>
+<summary>展开查看 9 大存储分类一览</summary>
 
-| 分类 / 命令 | 安全级别 | 说明 |
+| 分类 | 安全级别 | 说明 |
 | --- | --- | --- |
 | `cache`（临时缓存与更新包） | 一键安全清理 | `~/.dsh/cache`、`attachments/v1/tmp`、`storages/session_projcache`、`data/browser/snapshots`、Desktop 渲染缓存与更新包 |
 | `pluginCache`（插件安装包缓存） | 智能安全清理 | `~/.dsh/plugin-cache/*.tgz`；仅清理未被任何 Profile 引用的历史旧包，引用中自动锁定 |
@@ -149,6 +147,5 @@ dsh-clean/
 | `profiles`（运行环境与已装插件） | 谨慎 / 受保护 | 标准 Profile（`desktop`/`web`/`cli`/`acp`/`headless`）受保护，多余自定义 Profile 可按需清理 |
 | `runtimes`（预装运行时） | 只读受保护 | `~/.dsh/dsh-runtimes` 托管的 Node / pnpm / Python 运行时 |
 | `config`（配置、凭据与技能） | 严格受保护 | `.credentials.yaml`、`.env`、`AGENTS.md`、`skills/`、`.agent-presets/` 等核心配置，禁止删除 |
-| `/clean` | 全部端 | 支持 `status` / `scan` / `safe`（预览）/ `safe --yes`（执行），Web/Desktop 中无参执行同时打开存储管理弹窗 |
 
 </details>

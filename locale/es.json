@@ -4,7 +4,6 @@
     "description": "Analiza el espacio ocupado por DeepSeek Harness por categoría y limpia cachés, paquetes antiguos y respaldos de forma segura",
     "detail": "docs/DETAIL.md"
   },
-  "command": { "label": "Gestor de almacenamiento", "description": "Inspeccionar el uso de disco o limpiar cachés de forma segura" },
   "menu": { "storage": "Gestor de almacenamiento" },
   "modal": { "title": "Gestor de almacenamiento" },
   "overview": {

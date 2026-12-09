@@ -132,9 +132,8 @@ describe('packed dsh-clean in a minimal dsh context', () => {
     expect(claims('dshClean/nonexistent')).toBe(false);
   });
 
-  test('registers the /clean slash command', () => {
-    expect(registeredCommands).toHaveLength(1);
-    expect(registeredCommands[0].name).toBe('clean');
+  test('registers no slash commands', () => {
+    expect(registeredCommands).toHaveLength(0);
   });
 });
 

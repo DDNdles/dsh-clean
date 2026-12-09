@@ -27,7 +27,7 @@
 </p>
 </div>
 
-**Analyseur d'espace disque et nettoyeur sécurisé pour DeepSeek Harness (DSH).** Intégré dans le menu `...` en haut à droite (ainsi que via `/clean`), `dsh-clean` offre une interface native au style DSH pour inspecter et libérer l'espace en toute confiance.
+**Analyseur d'espace disque et nettoyeur sécurisé pour DeepSeek Harness (DSH).** Intégré dans le menu `...` en haut à droite, `dsh-clean` offre une interface native au style DSH pour inspecter et libérer l'espace en toute confiance.
 
 <p align="center">
   <img alt="Aperçu du gestionnaire de stockage" src="../../docs/preview.svg" width="100%" />
@@ -47,5 +47,5 @@ cd dsh-clean
 npm install
 node scripts/verify.mjs
 npm pack --pack-destination ~/.dsh/plugin-cache
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
 ```

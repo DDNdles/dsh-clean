@@ -34,7 +34,7 @@
 </p>
 </div>
 
-**Storage usage analyzer and safe disk cleaner for DeepSeek Harness (DSH).** Combining the storage analysis workflow of **ZCode Resource Manager** with a **native DSH Settings-style UI**, `dsh-clean` mounts directly into DSH's **top-right `...` menu** (plus `/clean`), scanning `~/.dsh`, Desktop renderer caches, and pending updater archives into a color-coded segmented usage bar with drill-down inspection and reference-aware safe cleanup.
+**Storage usage analyzer and safe disk cleaner for DeepSeek Harness (DSH).** Combining the storage analysis workflow of **ZCode Resource Manager** with a **native DSH Settings-style UI**, `dsh-clean` mounts directly into DSH's **top-right `...` menu**, scanning `~/.dsh`, Desktop renderer caches, and pending updater archives into a color-coded segmented usage bar with drill-down inspection and reference-aware safe cleanup.
 
 <p align="center">
   <img alt="Storage Manager UI preview" src="../../docs/preview.svg" width="100%" />
@@ -50,7 +50,7 @@
 | --- | --- | --- |
 | **Scanner & Classifier** | `src/core/scanner.ts` + `roots.ts` + `format.ts` | Cross-platform discovery of `~/.dsh`, Desktop `userData`, and updater directories; native Node 24 `fs.statfs` volume metrics and bounded-concurrency `lstat` traversal (no symlink following) into 9 non-overlapping buckets |
 | **Safety Guard & Cleaner** | `src/core/safety.ts` + `cleaner.ts` | Parses `profiles/*/package.json` `file:` references to lock active `.tgz` archives; enforces `realpath` containment and locked subtrees for credentials, configs, runtimes, standard profiles, and active sessions; skips locked files gracefully |
-| **Host RPC & Command** | `src/host/service.ts` + `rpc.ts` + `command.ts` | Exposes the `dshClean` Typert remote service (`snapshot`, `scan`, `listChildren`, `cleanCategory`, `cleanSafeAll`, `deletePaths`) with owner authorization checks on mutating calls, plus the `/clean` slash command |
+| **Host RPC Service** | `src/host/service.ts` + `rpc.ts` | Exposes the `dshClean` Typert remote service (`snapshot`, `scan`, `listChildren`, `cleanCategory`, `cleanSafeAll`, `deletePaths`) with owner authorization checks on mutating calls |
 | **Top-Right Entry & UI** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | Registers into the top-right `sessionHeader` (`...`) menu; delivers a native DSH-style segmented drive card, category list with inline `Clean` buttons, drill-down explorer, and 2-step confirmation |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -67,7 +67,7 @@
 
 ### Installation
 
-Download `dsh-clean-0.1.2.tgz` from [Releases](https://github.com/DDNdles/dsh-clean/releases) or build from source:
+Download `dsh-clean-0.1.3.tgz` from [Releases](https://github.com/DDNdles/dsh-clean/releases) or build from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-clean.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.2.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 Choose the `.tgz` in **Settings → Plugins → Install from file**, or install via the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.2.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.3.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -123,7 +123,7 @@ node scripts/verify-profile.mjs --profile desktop
 dsh-clean/
 ├── src/
 │   ├── core/                     # Root discovery, 9-bucket async scanner, safety guard, reference inspector, graceful cleaner
-│   ├── host/                     # Cordis entry, dshClean Typert RPC service, and /clean slash command
+│   ├── host/                     # Cordis entry and dshClean Typert RPC service
 │   └── client/                   # Top-right ... menu entry, native DSH-style Storage Manager modal, drill-down & confirm UI
 ├── locale/                       # 8 DSH interface locales (zh / en / ja / de / es / fr / pt / ru)
 ├── docs/                         # DSH plugin detail docs & vector previews (DETAIL.zh.md / DETAIL.md / preview*.svg)
@@ -132,9 +132,9 @@ dsh-clean/
 ```
 
 <details>
-<summary>Show the 9 storage categories & /clean command</summary>
+<summary>Show the 9 storage categories</summary>
 
-| Category / Command | Safety Tier | Scope |
+| Category | Safety Tier | Scope |
 | --- | --- | --- |
 | `cache` | Safe Quick Clean | `~/.dsh/cache`, `attachments/v1/tmp`, `storages/session_projcache`, `data/browser/snapshots`, Desktop caches & updater |
 | `pluginCache` | Smart Safe Clean | `~/.dsh/plugin-cache/*.tgz` (locks referenced tarballs; quick-cleans unreferenced archives only) |
@@ -145,6 +145,5 @@ dsh-clean/
 | `profiles` | Selective / Guarded | Standard profiles (`desktop`/`web`/`cli`/`acp`/`headless`) protected; extra custom profiles selectable |
 | `runtimes` | Protected | Managed Node.js / pnpm / Python under `~/.dsh/dsh-runtimes` |
 | `config` | Strictly Protected | `.credentials.yaml`, `.env`, `AGENTS.md`, `skills/`, `.agent-presets/`, core configs |
-| `/clean` | CLI / Web / Desktop | `status` / `scan` / `safe` (dry-run) / `safe --yes` (execute); opens Storage Manager modal in UI |
 
 </details>

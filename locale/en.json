@@ -4,10 +4,6 @@
     "description": "Inspect DeepSeek Harness disk usage by category and safely clean caches, old plugin tarballs, backups, and unused data in a ZCode-style Resource Manager",
     "detail": "docs/DETAIL.md"
   },
-  "command": {
-    "label": "Storage Manager",
-    "description": "Inspect DeepSeek Harness disk usage or safely clean caches"
-  },
   "menu": {
     "storage": "Storage Manager"
   },

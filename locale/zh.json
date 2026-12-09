@@ -4,10 +4,6 @@
     "description": "检测 DeepSeek Harness 全盘数据目录占用大小、分类可视化统计并安全清理缓存、旧版插件包与冗余文件，仿 ZCode 资源管理器体验",
     "detail": "docs/DETAIL.zh.md"
   },
-  "command": {
-    "label": "存储管理",
-    "description": "检测 DeepSeek Harness 磁盘占用或安全清理缓存"
-  },
   "menu": {
     "storage": "存储管理"
   },
