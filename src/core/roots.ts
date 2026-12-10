@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths';
 import { extractDriveLabel, normalizePathKey } from './format.js';
+import { isStrictlyInside, realpathNative } from './safety.js';
 import type { StorageRootKind, StorageRootSummary } from './types.js';
 
 export interface DiscoverRootsOptions {
@@ -142,11 +143,22 @@ export async function discoverDshRoots(options: DiscoverRootsOptions = {}): Prom
 
   const seen = new Set<string>();
   const results: DiscoveredRoot[] = [];
+  const canonicalRoots: string[] = [];
   for (const candidate of candidates) {
     const key = normalizePathKey(candidate.dir, platform);
     if (seen.has(key)) continue;
     const exists = await pathExists(candidate.dir);
     if (!exists && !candidate.alwaysInclude) continue;
+    if (exists) {
+      const canonical = await realpathNative(candidate.dir);
+      if (canonicalRoots.some((root) =>
+        normalizePathKey(root, platform) === normalizePathKey(canonical, platform) ||
+        isStrictlyInside(root, canonical, platform) || isStrictlyInside(canonical, root, platform),
+      )) {
+        throw new Error('DSH storage roots overlap. Configure separate storage directories before scanning.');
+      }
+      canonicalRoots.push(canonical);
+    }
     seen.add(key);
     results.push({
       id: candidate.id,

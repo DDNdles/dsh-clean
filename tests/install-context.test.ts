@@ -20,6 +20,7 @@ let fiber: any;
 let ctx: any;
 let gateway: TypertGatewayService;
 let tarball: string;
+let hostInject: string[];
 const registeredCommands: any[] = [];
 
 beforeAll(async () => {
@@ -34,9 +35,11 @@ beforeAll(async () => {
   const pluginPath = path.join(extractDir, 'package', 'dist', 'host', 'index.js');
   expect(fs.existsSync(pluginPath), 'packed host entry must exist').toBe(true);
   const plugin = await import(pathToFileURL(pluginPath).href);
+  hostInject = plugin.inject;
 
   ctx = new Context();
   new TypertRegistry(ctx);
+  ctx.provide('sessions', { list: () => [] });
   ctx.provide('remoteAccess', { decide: () => ({ allowed: true }) });
   gateway = new TypertGatewayService(ctx, {
     websocketHeartbeatIntervalMs: 2000,
@@ -73,6 +76,8 @@ describe('packed dsh-clean in a minimal dsh context', () => {
       'README.md',
       'LICENSE',
       'THIRD_PARTY_NOTICES.md',
+      'CHANGELOG.md',
+      'SECURITY.md',
       'docs/DETAIL.zh.md',
       'docs/DETAIL.md',
       'docs/preview.zh.svg',
@@ -105,6 +110,7 @@ describe('packed dsh-clean in a minimal dsh context', () => {
     expect(installed.dsh.client.inject).toContain('@deepseek-ai/dsh-client-ui-context-menu');
     expect(installed.dsh.client.inject).toContain('@deepseek-ai/dsh-client-ui-conversation');
     expect(installed.dsh.client.inject).toContain('@deepseek-ai/dsh-client-ui-layout');
+    expect(hostInject).toContain('sessions');
   });
 
   test('the tarball ships no source maps or sourceMappingURL comments', () => {

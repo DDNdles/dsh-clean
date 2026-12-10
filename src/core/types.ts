@@ -7,7 +7,8 @@ export type StorageCategoryId =
   | 'runtimes'
   | 'pluginData'
   | 'backupsLogs'
-  | 'config';
+  | 'config'
+  | 'unclassified';
 
 export type SafetyTier = 'safe' | 'selective' | 'protected';
 
@@ -19,7 +20,8 @@ export type ProtectedReason =
   | 'activeProfile'
   | 'referencedTarball'
   | 'activeSession'
-  | 'primaryRuntime';
+  | 'primaryRuntime'
+  | 'installedPluginData';
 
 export type ItemBadge = 'inUse' | 'orphan' | 'safe' | 'caution' | 'protected';
 
@@ -57,6 +59,7 @@ export interface StorageItem {
   protectedReason?: ProtectedReason;
   badge?: ItemBadge;
   canExplore?: boolean;
+  partial?: boolean;
 }
 
 export interface StorageCategorySummary {
@@ -94,6 +97,7 @@ export interface DirectoryEntryItem {
   mtimeMs: number;
   cleanable: boolean;
   protectedReason?: ProtectedReason;
+  partial?: boolean;
 }
 
 export interface DirectoryListing {
@@ -101,6 +105,7 @@ export interface DirectoryListing {
   rootId: string;
   categoryId: StorageCategoryId;
   entries: DirectoryEntryItem[];
+  nextOffset?: number;
 }
 
 export interface SkippedDeletion {
@@ -114,7 +119,7 @@ export interface CleanOperationResult {
   deletedCount: number;
   deletedPaths: string[];
   skipped: SkippedDeletion[];
-  snapshot: StorageScanSnapshot;
+  snapshot: StorageScanSnapshot | null;
 }
 
 export interface CategoryMeta {
@@ -134,6 +139,7 @@ export const CATEGORY_META_LIST: readonly CategoryMeta[] = [
   { id: 'pluginCache', color: '#ec4899', safety: 'safe', defaultOrder: 7 },
   { id: 'backupsLogs', color: '#eab308', safety: 'safe', defaultOrder: 8 },
   { id: 'config', color: '#6b7280', safety: 'protected', defaultOrder: 9 },
+  { id: 'unclassified', color: '#9ca3af', safety: 'protected', defaultOrder: 10 },
 ] as const;
 
 export const CATEGORY_META_BY_ID: Record<StorageCategoryId, CategoryMeta> = Object.fromEntries(

@@ -76,6 +76,8 @@ function CategoryIcon({ id, size = 18 }: { id: StorageCategoryId; size?: number 
       return <Archive size={size} strokeWidth={1.75} />;
     case 'config':
       return <KeyRound size={size} strokeWidth={1.75} />;
+    case 'unclassified':
+      return <Lock size={size} strokeWidth={1.75} />;
   }
 }
 
@@ -98,7 +100,7 @@ export function StorageModalOverlay({
   const [notice, setNotice] = useState<string | null>(null);
   const [copiedPath, setCopiedPath] = useState<string | null>(null);
 
-  const [activeDriveIdx, setActiveDriveIdx] = useState(0);
+  const [activeDriveId, setActiveDriveId] = useState<string>();
   const [selectedCategoryId, setSelectedCategoryId] = useState<StorageCategoryId | null>(null);
   const [subFolder, setSubFolder] = useState<SubFolderState | null>(null);
   const [loadingSubFolder, setLoadingSubFolder] = useState(false);
@@ -127,7 +129,7 @@ export function StorageModalOverlay({
         const result = await rpc<StorageScanSnapshot>(
           ctx,
           force ? 'scan' : 'snapshot',
-          { force, ...(modalState.sessionId ? { sessionId: modalState.sessionId } : {}) },
+          { force },
           ctrl.signal,
         );
         if (!ctrl.signal.aborted) {
@@ -143,7 +145,7 @@ export function StorageModalOverlay({
         }
       }
     },
-    [ctx, modalState.sessionId],
+    [ctx],
   );
 
   // Trigger initial scan each time modal opens
@@ -194,9 +196,10 @@ export function StorageModalOverlay({
     store.close();
   }, [cleaning, store]);
 
-  const copyText = useCallback((value: string) => {
+  const copyText = useCallback(async (value: string) => {
     try {
-      void navigator.clipboard?.writeText(value);
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(value);
       setCopiedPath(value);
       window.setTimeout(() => {
         setCopiedPath((prev) => (prev === value ? null : prev));
@@ -224,7 +227,6 @@ export function StorageModalOverlay({
         const listing = await rpc<DirectoryListing>(ctx, 'listChildren', {
           path: item.path,
           categoryId: item.categoryId,
-          ...(modalState.sessionId ? { sessionId: modalState.sessionId } : {}),
         });
         setSubFolder({ categoryId: item.categoryId, itemName: item.name, listing });
         setQuery('');
@@ -235,8 +237,31 @@ export function StorageModalOverlay({
         setLoadingSubFolder(false);
       }
     },
-    [ctx, modalState.sessionId],
+    [ctx],
   );
+
+  const loadMoreChildren = useCallback(async () => {
+    if (!subFolder || subFolder.listing.nextOffset === undefined) return;
+    setLoadingSubFolder(true);
+    try {
+      const page = await rpc<DirectoryListing>(ctx, 'listChildren', {
+        path: subFolder.listing.parentPath,
+        categoryId: subFolder.categoryId,
+        offset: subFolder.listing.nextOffset,
+      });
+      setSubFolder((current) => {
+        if (current !== subFolder) return current;
+        const entries = new Map(current.listing.entries.map((entry) => [entry.path, entry]));
+        for (const entry of page.entries) entries.set(entry.path, entry);
+        return { ...current, listing: { ...page, entries: [...entries.values()] } };
+      });
+      setVisibleLimit((current) => current + page.entries.length);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setLoadingSubFolder(false);
+    }
+  }, [ctx, subFolder]);
 
   const executeClean = useCallback(async () => {
     if (!pendingConfirm || cleaning) return;
@@ -245,22 +270,20 @@ export function StorageModalOverlay({
     setNotice(null);
     try {
       let result: CleanOperationResult;
-      const sessionPayload = modalState.sessionId ? { sessionId: modalState.sessionId } : {};
       if (pendingConfirm.kind === 'safeAll') {
-        result = await rpc<CleanOperationResult>(ctx, 'cleanSafeAll', sessionPayload);
+        result = await rpc<CleanOperationResult>(ctx, 'cleanSafeAll');
       } else if (pendingConfirm.kind === 'categoryQuick' && pendingConfirm.categoryId) {
         result = await rpc<CleanOperationResult>(ctx, 'cleanCategory', {
           categoryId: pendingConfirm.categoryId,
-          ...sessionPayload,
         });
       } else {
         result = await rpc<CleanOperationResult>(ctx, 'deletePaths', {
           paths: pendingConfirm.paths ?? [],
-          ...sessionPayload,
         });
       }
 
-      setSnapshot(result.snapshot);
+      if (result.snapshot) setSnapshot(result.snapshot);
+      else setError(t('notice.rescanFailed'));
       setPendingConfirm(null);
       setSelectedPaths(new Set());
 
@@ -270,7 +293,6 @@ export function StorageModalOverlay({
           const listing = await rpc<DirectoryListing>(ctx, 'listChildren', {
             path: subFolder.listing.parentPath,
             categoryId: subFolder.categoryId,
-            ...sessionPayload,
           });
           setSubFolder({ ...subFolder, listing });
         } catch {
@@ -300,7 +322,7 @@ export function StorageModalOverlay({
     } finally {
       setCleaning(false);
     }
-  }, [pendingConfirm, cleaning, ctx, modalState.sessionId, subFolder, t]);
+  }, [pendingConfirm, cleaning, ctx, subFolder, t]);
 
   const activeCategory: StorageCategorySummary | null = useMemo(() => {
     if (!snapshot || !selectedCategoryId) return null;
@@ -471,7 +493,7 @@ export function StorageModalOverlay({
   if (!modalState.open || typeof document === 'undefined') return null;
 
   const drives = snapshot?.drives ?? [];
-  const currentDrive = drives[Math.min(activeDriveIdx, Math.max(0, drives.length - 1))] ?? null;
+  const currentDrive = drives.find((drive) => drive.id === activeDriveId) ?? drives[0];
   const nonEmptyCategories = (snapshot?.categories ?? []).filter((c) => c.bytes > 0 || c.itemCount > 0);
   const topLegendCategories = nonEmptyCategories.slice(0, 6);
   const restCategories = nonEmptyCategories.slice(6);
@@ -611,12 +633,12 @@ export function StorageModalOverlay({
                   </div>
                   {drives.length > 1 && (
                     <div className="dcl-drive-tabs">
-                      {drives.map((d, idx) => (
+                      {drives.map((d) => (
                         <button
                           key={d.id}
                           type="button"
-                          className={`dcl-drive-tab${idx === activeDriveIdx ? ' is-active' : ''}`}
-                          onClick={() => setActiveDriveIdx(idx)}
+                          className={`dcl-drive-tab${d.id === currentDrive?.id ? ' is-active' : ''}`}
+                          onClick={() => setActiveDriveId(d.id)}
                         >
                           {d.label}
                         </button>
@@ -956,7 +978,7 @@ export function StorageModalOverlay({
                     {t('overview.scanning')}
                   </div>
                 ) : subFolder ? (
-                  filteredSubEntries.length === 0 ? (
+                  filteredSubEntries.length === 0 && subFolder.listing.nextOffset === undefined ? (
                     <div className="dcl-empty">{t('drill.empty')}</div>
                   ) : (
                     <>
@@ -987,7 +1009,7 @@ export function StorageModalOverlay({
                             </div>
                           </div>
                           <div className="dcl-item-right">
-                            <span className="dcl-item-size">{formatBytes(entry.bytes)}</span>
+                            <span className="dcl-item-size">{entry.partial ? t('notice.partial') : formatBytes(entry.bytes)}</span>
                             {entry.cleanable ? (
                               <button
                                 type="button"
@@ -1012,14 +1034,21 @@ export function StorageModalOverlay({
                           </div>
                         </div>
                       ))}
-                      {filteredSubEntries.length > visibleLimit && (
+                      {(filteredSubEntries.length > visibleLimit || subFolder.listing.nextOffset !== undefined) && (
                         <div className="dcl-empty" style={{ padding: '12px' }}>
                           <button
                             type="button"
                             className="dcl-btn dcl-btn-sm"
-                            onClick={() => setVisibleLimit((n) => n + 150)}
+                            disabled={loadingSubFolder}
+                            onClick={() => {
+                              if (visibleLimit < filteredSubEntries.length) {
+                                setVisibleLimit((n) => n + 150);
+                              } else {
+                                void loadMoreChildren();
+                              }
+                            }}
                           >
-                            +{filteredSubEntries.length - visibleLimit}
+                            {t('drill.loadMore')}
                           </button>
                         </div>
                       )}
@@ -1064,7 +1093,7 @@ export function StorageModalOverlay({
                           </div>
                         </div>
                         <div className="dcl-item-right">
-                          <span className="dcl-item-size">{formatBytes(item.bytes)}</span>
+                          <span className="dcl-item-size">{item.partial ? t('notice.partial') : formatBytes(item.bytes)}</span>
                           {item.canExplore && item.isDirectory && (
                             <button
                               type="button"

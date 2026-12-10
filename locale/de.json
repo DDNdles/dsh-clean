@@ -40,11 +40,12 @@
     "sessions": { "name": "Sitzungen & Archive", "desc": "Gesprächsverläufe nach Workspace gruppiert. Die aktive Sitzung bleibt geschützt." },
     "runtimes": { "name": "Vorinstallierte Runtimes", "desc": "Verwaltete Node.js-, pnpm- und Python-Umgebungen (geschützt)." },
     "profiles": { "name": "Profile & Plugins", "desc": "DSH-Profile und installierte Abhängigkeiten. Standardprofile sind geschützt." },
-    "pluginData": { "name": "Drittanbieter-Plugindaten", "desc": "Plugin-Datenverzeichnisse in ~/.dsh mit Statusmarkierung." },
+    "pluginData": { "name": "Drittanbieter-Plugindaten", "desc": "Durch installierte Profile bestätigte Plugin-Daten. Sie sind als verwendet markiert und vor dem Löschen geschützt." },
     "attachments": { "name": "Anhänge & Medien", "desc": "Hochgeladene Bilder und Dateien früherer Sitzungen." },
     "pluginCache": { "name": "Plugin-Paketcache", "desc": "Zwischengespeicherte .tgz-Archive. Aktiv referenzierte Pakete sind automatisch gesperrt." },
     "backupsLogs": { "name": "Backups & Protokolle", "desc": "Konfigurationsbackups und Client-Logs, die sicher entfernt werden können." },
-    "config": { "name": "Konfiguration & Zugangsdaten", "desc": "Zugangsdaten, AGENTS.md, Skills und Kernkonfigurationen (strikt geschützt)." }
+    "config": { "name": "Konfiguration & Zugangsdaten", "desc": "Zugangsdaten, AGENTS.md, Skills und Kernkonfigurationen (strikt geschützt)." },
+    "unclassified": { "name": "Nicht zugeordnete DSH-Daten", "desc": "Unbekannte DSH-Verzeichnisse bleiben erhalten, bis ihre Zugehörigkeit bestätigt ist." }
   },
   "badge": { "inUse": "Aktiv", "orphan": "Bereinigbar", "safe": "Sicher", "caution": "Vorsicht", "protected": "Geschützt" },
   "protected": {
@@ -54,7 +55,8 @@
     "activeProfile": "Standardprofil ist geschützt",
     "referencedTarball": "Von einem installierten Profil referenziert und gesperrt",
     "activeSession": "Enthält die aktive Sitzung",
-    "primaryRuntime": "Primäre Laufzeitumgebung ist geschützt"
+    "primaryRuntime": "Primäre Laufzeitumgebung ist geschützt",
+    "installedPluginData": "Daten eines in einem Profil installierten Plugins sind vor dem Löschen geschützt"
   },
   "drill": {
     "searchPlaceholder": "Nach Name oder Pfad filtern...",
@@ -62,7 +64,8 @@
     "selectAllCleanable": "Alle bereinigbaren auswählen ({count})",
     "totalItems": "{count} Elemente",
     "empty": "Keine passenden Elemente.",
-    "files": "Dateien"
+    "files": "Dateien",
+    "loadMore": "Mehr laden"
   },
   "sort": { "size": "Größe", "mtime": "Geändert", "name": "Name" },
   "confirm": {
@@ -77,6 +80,8 @@
   },
   "notice": {
     "cleaned": "{count} Dateien gelöscht, {freed} freigegeben.",
-    "cleanedWithSkipped": "{count} Dateien gelöscht, {freed} freigegeben ({skipped} gesperrte übersprungen)."
+    "cleanedWithSkipped": "{count} Dateien gelöscht, {freed} freigegeben ({skipped} gesperrte übersprungen).",
+    "partial": "Teilweise gescannt",
+    "rescanFailed": "Bereinigung abgeschlossen, Speicheransicht konnte jedoch nicht aktualisiert werden."
   }
 }

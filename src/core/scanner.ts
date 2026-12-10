@@ -8,7 +8,9 @@ import {
   PROTECTED_DSH_HOME_ENTRIES,
   STANDARD_PROFILES,
   inspectProfileInventory,
+  isImportedSettings,
   isBackupName,
+  realpathNative,
   type ProfileInventory,
   type ProtectionPolicy,
 } from './safety.js';
@@ -28,6 +30,11 @@ import {
 export interface ScanOptions extends DiscoverRootsOptions {
   /** Currently active session id (if any) so its session folder is guarded from accidental deletion. */
   activeSessionId?: string;
+  activeSessionIds?: readonly string[];
+  activeSessions?: readonly { id: string; cwd?: string }[];
+  activeSessionsKnown?: boolean;
+  /** Child entries verified from a live server-side directory listing. */
+  authorizedDeletionEntries?: readonly DirectoryEntryItem[];
   /** Abort signal to cancel an in-flight scan. */
   signal?: AbortSignal;
   /** Maximum concurrent filesystem operations. */
@@ -38,6 +45,12 @@ interface MeasureResult {
   bytes: number;
   fileCount: number;
   mtimeMs: number;
+  partial?: boolean;
+}
+
+function activeSessionNames(options: Pick<ScanOptions, 'activeSessionId' | 'activeSessionIds'>) {
+  const ids = [...(options.activeSessionIds ?? []), ...(options.activeSessionId ? [options.activeSessionId] : [])];
+  return new Set(ids.flatMap((id) => [id, `session-${id}`]));
 }
 
 class Semaphore {
@@ -84,11 +97,11 @@ export async function measurePath(
   try {
     stat = await sem.run(() => fs.lstat(targetPath));
   } catch {
-    return { bytes: 0, fileCount: 0, mtimeMs: 0 };
+    return { bytes: 0, fileCount: 0, mtimeMs: 0, partial: true };
   }
 
   if (stat.isSymbolicLink()) {
-    return { bytes: 0, fileCount: 0, mtimeMs: stat.mtimeMs };
+    return { bytes: 0, fileCount: 0, mtimeMs: stat.mtimeMs, partial: true };
   }
 
   if (!stat.isDirectory()) {
@@ -98,6 +111,7 @@ export async function measurePath(
   let bytes = 0;
   let fileCount = 0;
   let maxMtime = stat.mtimeMs;
+  let partial = false;
 
   const walkDir = async (dir: string, isRootLevel: boolean): Promise<void> => {
     checkAborted(signal);
@@ -105,6 +119,7 @@ export async function measurePath(
     try {
       entries = await sem.run(() => fs.readdir(dir, { withFileTypes: true }));
     } catch {
+      partial = true;
       return;
     }
 
@@ -124,18 +139,16 @@ export async function measurePath(
             if (st.mtimeMs > maxMtime) maxMtime = st.mtimeMs;
           }
         } catch {
-          // File disappeared or locked mid-scan; skip silently.
+          partial = true;
         }
       }
     }
 
-    if (subdirs.length > 0) {
-      await Promise.all(subdirs.map((sub) => walkDir(sub, false)));
-    }
+    for (const subdir of subdirs) await walkDir(subdir, false);
   };
 
   await walkDir(targetPath, true);
-  return { bytes, fileCount, mtimeMs: maxMtime };
+  return { bytes, fileCount, mtimeMs: maxMtime, ...(partial ? { partial } : {}) };
 }
 
 function makeItemId(rootId: string, relativePath: string): string {
@@ -159,6 +172,7 @@ async function scanDshHome(
   const platform = options.platform ?? process.platform;
   const items: StorageItem[] = [];
   const topEntries = await safeReaddir(root.path);
+  const liveSessions = activeSessionNames(options);
 
   const pushMeasured = async (params: {
     categoryId: StorageCategoryId;
@@ -187,8 +201,9 @@ async function scanDshHome(
       bytes: measured.bytes,
       fileCount: measured.fileCount,
       mtimeMs: measured.mtimeMs,
-      cleanable: params.cleanable,
-      quickClean: params.quickClean,
+      cleanable: params.cleanable && !measured.partial,
+      quickClean: params.quickClean && !measured.partial,
+      ...(measured.partial ? { partial: true } : {}),
       ...(params.protectedReason ? { protectedReason: params.protectedReason } : {}),
       ...(params.badge ? { badge: params.badge } : {}),
       ...(params.canExplore !== undefined ? { canExplore: params.canExplore } : {}),
@@ -213,9 +228,9 @@ async function scanDshHome(
             absPath: full,
             name: 'cache',
             isDirectory: true,
-            cleanable: true,
-            quickClean: true,
-            badge: 'safe',
+            cleanable: false,
+            quickClean: false,
+            badge: 'protected',
           }),
         );
       } else {
@@ -287,6 +302,19 @@ async function scanDshHome(
                   continue;
                 }
                 const files = await safeReaddir(bucketPath);
+                if (files.length > 200) {
+                  tasks.push(pushMeasured({
+                    categoryId: 'attachments',
+                    absPath: bucketPath,
+                    name: `objects/${bucket.name}`,
+                    isDirectory: true,
+                    cleanable: false,
+                    quickClean: false,
+                    badge: 'caution',
+                    canExplore: true,
+                  }));
+                  continue;
+                }
                 if (files.length === 0) continue;
                 for (const file of files) {
                   if (file.isSymbolicLink()) continue;
@@ -344,21 +372,29 @@ async function scanDshHome(
       for (const ws of workspaces) {
         if (ws.isSymbolicLink()) continue;
         const wsPath = path.join(full, ws.name);
+        const sessionName = ws.name.replace(/\.jsonl(?:\.zstd)?$/i, '');
+        let containsActive = options.activeSessionsKnown === false || liveSessions.has(sessionName);
         if (ws.isDirectory()) {
           const decoded = decodeSessionDirName(ws.name);
-          const sessionEntries = await safeReaddir(wsPath);
-          const containsActive =
-            typeof options.activeSessionId === 'string' &&
-            options.activeSessionId.length > 0 &&
-            sessionEntries.some(
-              (s) => s.name === options.activeSessionId || s.name === `session-${options.activeSessionId}`,
-            );
+          const sessionEntries = await fs.readdir(wsPath).catch(() => undefined);
+          containsActive ||= !sessionEntries || sessionEntries.some((name) =>
+            liveSessions.has(name.replace(/\.jsonl(?:\.zstd)?$/i, '')),
+          );
+          const activeEntry = sessionEntries?.find((name) =>
+            liveSessions.has(name.replace(/\.jsonl(?:\.zstd)?$/i, '')),
+          );
+          const activeId = activeEntry?.replace(/\.jsonl(?:\.zstd)?$/i, '');
+          const activeCwd = options.activeSessions?.find((session) =>
+            session.id === activeId || `session-${session.id}` === activeId,
+          )?.cwd;
+          const workspaceTitle = activeCwd ? path.basename(activeCwd) : decoded.title;
+          const workspacePath = activeCwd ?? decoded.decodedPath;
           tasks.push(
             pushMeasured({
               categoryId: 'sessions',
               absPath: wsPath,
-              name: decoded.title,
-              subtitle: decoded.decodedPath,
+              name: workspaceTitle,
+              subtitle: workspacePath,
               isDirectory: true,
               cleanable: !containsActive,
               quickClean: false,
@@ -373,9 +409,9 @@ async function scanDshHome(
               absPath: wsPath,
               name: ws.name,
               isDirectory: false,
-              cleanable: true,
+              cleanable: !containsActive,
               quickClean: false,
-              badge: 'caution',
+              ...(containsActive ? { protectedReason: 'activeSession' as const, badge: 'inUse' as const } : { badge: 'caution' as const }),
             }),
           );
         }
@@ -454,28 +490,31 @@ async function scanDshHome(
             const isSnap = bc.name.toLowerCase() === 'snapshots' || bc.name.toLowerCase() === 'cache';
             tasks.push(
               pushMeasured({
-                categoryId: isSnap ? 'cache' : 'pluginData',
+                categoryId: isSnap ? 'cache' : 'unclassified',
                 absPath: bcPath,
                 name: `data/browser/${bc.name}`,
                 subtitle: isSnap ? 'Browser tool screenshot cache' : undefined,
                 isDirectory: bc.isDirectory(),
-                cleanable: true,
+                cleanable: isSnap,
                 quickClean: isSnap,
-                badge: isSnap ? 'safe' : 'caution',
+                badge: isSnap ? 'safe' : 'protected',
+                ...(!isSnap ? { protectedReason: 'config' as const } : {}),
                 canExplore: bc.isDirectory(),
               }),
             );
           }
         } else {
+          const isInstalled = inventory.installedPackages.has(dc.name.toLowerCase());
           tasks.push(
             pushMeasured({
-              categoryId: 'pluginData',
+              categoryId: isInstalled ? 'pluginData' : 'unclassified',
               absPath: dcPath,
               name: `data/${dc.name}`,
               isDirectory: dc.isDirectory(),
-              cleanable: true,
+              cleanable: false,
               quickClean: false,
-              badge: 'caution',
+              ...(isInstalled ? { protectedReason: 'installedPluginData' as const } : {}),
+              badge: isInstalled ? 'inUse' : 'protected',
               canExplore: dc.isDirectory(),
             }),
           );
@@ -493,6 +532,7 @@ async function scanDshHome(
         const key = normalizePathKey(cePath, platform);
         const refs = inventory.referencedTarballs.get(key);
         const isReferenced = Boolean(refs && refs.length > 0);
+        const cleanable = inventory.complete && ce.isFile() && ce.name.toLowerCase().endsWith('.tgz') && !isReferenced;
         tasks.push(
           pushMeasured({
             categoryId: 'pluginCache',
@@ -500,9 +540,9 @@ async function scanDshHome(
             name: ce.name,
             subtitle: isReferenced ? `profiles: ${refs!.join(', ')}` : 'plugin-cache',
             isDirectory: ce.isDirectory(),
-            cleanable: !isReferenced,
-            quickClean: !isReferenced,
-            ...(isReferenced ? { protectedReason: 'referencedTarball' as const, badge: 'inUse' as const } : { badge: 'orphan' as const }),
+            cleanable,
+            quickClean: cleanable,
+            ...(isReferenced ? { protectedReason: 'referencedTarball' as const, badge: 'inUse' as const } : { badge: cleanable ? 'orphan' as const : 'protected' as const }),
           }),
         );
       }
@@ -516,7 +556,7 @@ async function scanDshHome(
         if (prof.isSymbolicLink()) continue;
         const profPath = path.join(full, prof.name);
         if (!prof.isDirectory()) {
-          const backup = isBackupName(prof.name);
+          const backup = prof.isFile() && (isBackupName(prof.name) || isImportedSettings(prof.name));
           tasks.push(
             pushMeasured({
               categoryId: backup ? 'backupsLogs' : 'profiles',
@@ -524,8 +564,8 @@ async function scanDshHome(
               name: `profiles/${prof.name}`,
               isDirectory: false,
               cleanable: backup,
-              quickClean: backup,
-              badge: backup ? 'safe' : 'protected',
+              quickClean: backup && !isImportedSettings(prof.name),
+              badge: backup ? (isImportedSettings(prof.name) ? 'caution' : 'safe') : 'protected',
               ...(backup ? {} : { protectedReason: 'activeProfile' as const }),
             }),
           );
@@ -536,7 +576,7 @@ async function scanDshHome(
         const skippedBackups = new Set<string>();
         for (const pc of profChildren) {
           if (pc.isSymbolicLink()) continue;
-          if (isBackupName(pc.name)) {
+          if (pc.isFile() && (isBackupName(pc.name) || isImportedSettings(pc.name))) {
             skippedBackups.add(pc.name);
             const backupPath = path.join(profPath, pc.name);
             tasks.push(
@@ -547,8 +587,8 @@ async function scanDshHome(
                 subtitle: `profiles/${prof.name}`,
                 isDirectory: pc.isDirectory(),
                 cleanable: true,
-                quickClean: true,
-                badge: 'safe',
+                quickClean: !isImportedSettings(pc.name),
+                badge: isImportedSettings(pc.name) ? 'caution' : 'safe',
               }),
             );
           }
@@ -656,7 +696,7 @@ async function scanDshHome(
     }
 
     // 11. Root-level backup/log files (e.g. settings.yaml.imported*)
-    if (isBackupName(entry.name)) {
+    if (entry.isFile() && (isBackupName(entry.name) || isImportedSettings(entry.name))) {
       tasks.push(
         pushMeasured({
           categoryId: 'backupsLogs',
@@ -664,8 +704,8 @@ async function scanDshHome(
           name: entry.name,
           isDirectory: isDir,
           cleanable: true,
-          quickClean: true,
-          badge: 'safe',
+          quickClean: !isImportedSettings(entry.name),
+          badge: isImportedSettings(entry.name) ? 'caution' : 'safe',
         }),
       );
       continue;
@@ -676,14 +716,15 @@ async function scanDshHome(
       const isInstalled = inventory.installedPackages.has(lower);
       tasks.push(
         pushMeasured({
-          categoryId: 'pluginData',
+          categoryId: isInstalled ? 'pluginData' : 'unclassified',
           absPath: full,
           name: entry.name,
           subtitle: entry.name,
           isDirectory: true,
-          cleanable: true,
+          cleanable: false,
           quickClean: false,
-          badge: isInstalled ? 'inUse' : 'orphan',
+          ...(isInstalled ? { protectedReason: 'installedPluginData' as const } : {}),
+          badge: isInstalled ? 'inUse' : 'protected',
           canExplore: true,
         }),
       );
@@ -735,12 +776,13 @@ async function scanDesktopUserData(
           bytes: measured.bytes,
           fileCount: measured.fileCount,
           mtimeMs: measured.mtimeMs,
-          cleanable: true,
-          quickClean: true,
+          cleanable: !measured.partial,
+          quickClean: !measured.partial,
+          ...(measured.partial ? { partial: true } : {}),
           badge: 'safe',
           canExplore: entry.isDirectory(),
         });
-      } else if (DESKTOP_LOG_ENTRIES.has(lower) || lower.endsWith('.log')) {
+      } else if (DESKTOP_LOG_ENTRIES.has(lower) || (entry.isFile() && lower.endsWith('.log'))) {
         items.push({
           id: makeItemId(root.id, relativePath),
           categoryId: 'backupsLogs',
@@ -753,8 +795,9 @@ async function scanDesktopUserData(
           bytes: measured.bytes,
           fileCount: measured.fileCount,
           mtimeMs: measured.mtimeMs,
-          cleanable: true,
-          quickClean: true,
+          cleanable: !measured.partial,
+          quickClean: !measured.partial,
+          ...(measured.partial ? { partial: true } : {}),
           badge: 'safe',
           canExplore: entry.isDirectory(),
         });
@@ -807,8 +850,9 @@ async function scanDesktopUpdater(
         bytes: measured.bytes,
         fileCount: measured.fileCount,
         mtimeMs: measured.mtimeMs,
-        cleanable: true,
-        quickClean: true,
+        cleanable: !measured.partial,
+        quickClean: !measured.partial,
+        ...(measured.partial ? { partial: true } : {}),
         badge: 'safe',
         canExplore: entry.isDirectory(),
       });
@@ -817,14 +861,27 @@ async function scanDesktopUpdater(
   return items;
 }
 
-async function collectDriveStats(roots: StorageRootSummary[]): Promise<DriveInfo[]> {
+async function collectDriveStats(roots: StorageRootSummary[], platform: NodeJS.Platform): Promise<DriveInfo[]> {
   const driveMap = new Map<string, { label: string; samplePath: string; usedByDshBytes: number }>();
   for (const root of roots) {
-    const existing = driveMap.get(root.driveLabel);
+    if (!root.exists) continue;
+    const stat = await fs.stat(root.path).catch(() => undefined);
+    const key = platform === 'win32' ? root.driveLabel : String(stat?.dev ?? root.path);
+    if (platform !== 'win32') {
+      let mount = await realpathNative(root.path).catch(() => root.path);
+      while (stat && path.dirname(mount) !== mount) {
+        const parent = path.dirname(mount);
+        const parentStat = await fs.stat(parent).catch(() => undefined);
+        if (parentStat?.dev !== stat.dev) break;
+        mount = parent;
+      }
+      root.driveLabel = mount;
+    }
+    const existing = driveMap.get(key);
     if (existing) {
       existing.usedByDshBytes += root.bytes;
     } else {
-      driveMap.set(root.driveLabel, {
+      driveMap.set(key, {
         label: root.driveLabel,
         samplePath: root.path,
         usedByDshBytes: root.bytes,
@@ -833,7 +890,7 @@ async function collectDriveStats(roots: StorageRootSummary[]): Promise<DriveInfo
   }
 
   const drives: DriveInfo[] = [];
-  for (const [label, info] of driveMap) {
+  for (const [id, info] of driveMap) {
     let totalBytes = 0;
     let freeBytes = 0;
     try {
@@ -841,18 +898,11 @@ async function collectDriveStats(roots: StorageRootSummary[]): Promise<DriveInfo
       totalBytes = Number(stats.blocks) * Number(stats.bsize);
       freeBytes = Number(stats.bavail) * Number(stats.bsize);
     } catch {
-      // Fallback if statfs fails on non-existent or virtual root
-      try {
-        const stats = await fs.statfs(path.dirname(info.samplePath));
-        totalBytes = Number(stats.blocks) * Number(stats.bsize);
-        freeBytes = Number(stats.bavail) * Number(stats.bsize);
-      } catch {
-        // Leave 0/0 when unavailable
-      }
+      // The UI falls back to measured DSH usage when capacity is unavailable.
     }
     drives.push({
-      id: label,
-      label,
+      id,
+      label: info.label,
       totalBytes,
       freeBytes,
       usedByDshBytes: info.usedByDshBytes,
@@ -875,7 +925,7 @@ export async function scanDshStorage(options: ScanOptions = {}): Promise<Storage
   const inventory =
     dshHomeRoot && dshHomeRoot.exists
       ? await inspectProfileInventory(dshHomeRoot.path, platform)
-      : { referencedTarballs: new Map<string, string[]>(), installedPackages: new Set<string>() };
+      : { referencedTarballs: new Map<string, string[]>(), installedPackages: new Set<string>(), complete: true };
 
   const allItems: StorageItem[] = [];
   const rootBytes = new Map<string, number>();
@@ -951,7 +1001,8 @@ export async function scanDshStorage(options: ScanOptions = {}): Promise<Storage
     exists: r.exists,
   }));
 
-  const drives = await collectDriveStats(roots);
+  const drives = await collectDriveStats(roots, platform);
+  checkAborted(options.signal);
 
   let totalBytes = 0;
   let totalFiles = 0;
@@ -985,23 +1036,37 @@ export async function listItemChildren(
   dirPath: string,
   root: DiscoveredRoot,
   categoryId: StorageCategoryId,
-  options: { activeSessionId?: string; signal?: AbortSignal; parentCleanable?: boolean } = {},
+  options: {
+    activeSessionId?: string;
+    activeSessionIds?: readonly string[];
+    signal?: AbortSignal;
+    parentCleanable?: boolean;
+    offset?: number;
+    selectedPaths?: ReadonlySet<string>;
+  } = {},
 ): Promise<DirectoryListing> {
   const sem = new Semaphore(12);
-  const dirents = await safeReaddir(dirPath);
+  const dirents = (await fs.readdir(dirPath, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() || entry.isFile())
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const offset = options.offset ?? 0;
+  const selectedPaths = options.selectedPaths;
+  const page = selectedPaths
+    ? dirents.filter((entry) => selectedPaths.has(path.join(dirPath, entry.name)))
+    : dirents.slice(offset, offset + 200);
   const entries: DirectoryEntryItem[] = [];
+  const liveSessions = activeSessionNames(options);
 
   await Promise.all(
-    dirents.map(async (entry) => {
+    page.map(async (entry) => {
       if (entry.isSymbolicLink()) return;
       const full = path.join(dirPath, entry.name);
       const measured = await measurePath(full, sem, options.signal);
-      const isActiveSession =
-        categoryId === 'sessions' &&
-        typeof options.activeSessionId === 'string' &&
-        options.activeSessionId.length > 0 &&
-        (entry.name === options.activeSessionId || entry.name === `session-${options.activeSessionId}`);
-      const cleanable = options.parentCleanable === false ? false : !isActiveSession;
+      const isActiveSession = categoryId === 'sessions' &&
+        liveSessions.has(entry.name.replace(/\.jsonl(?:\.zstd)?$/i, ''));
+      const isProtectedProfileEntry =
+        categoryId === 'profiles' && !isBackupName(entry.name);
+      const cleanable = options.parentCleanable !== false && !isActiveSession && !isProtectedProfileEntry;
       entries.push({
         path: full,
         relativePath: path.relative(root.path, full),
@@ -1010,7 +1075,8 @@ export async function listItemChildren(
         bytes: measured.bytes,
         fileCount: measured.fileCount,
         mtimeMs: measured.mtimeMs,
-        cleanable,
+        cleanable: cleanable && !measured.partial,
+        ...(measured.partial ? { partial: true } : {}),
         ...(isActiveSession ? { protectedReason: 'activeSession' as const } : {}),
       });
     }),
@@ -1022,49 +1088,27 @@ export async function listItemChildren(
     rootId: root.id,
     categoryId,
     entries,
+    ...(!selectedPaths && offset + page.length < dirents.length ? { nextOffset: offset + page.length } : {}),
   };
 }
 
-/**
- * Build the complete deletion protection policy from a scan snapshot.
- * - `protectedPaths`: every non-cleanable item (plus the specific active session folder if present).
- * - `lockedSubtrees`: subtrees whose internal files cannot be deleted arbitrarily (config, runtimes,
- *   protected profiles, referenced tarballs, and the exact active session folder). Session workspace
- *   directories that happen to contain an active session are NOT locked subtrees so sibling inactive
- *   sessions inside that workspace can still be deleted individually.
- * - `explicitlyCleanablePaths`: cleanable items (such as `.bak` backups inside a profile) that are
- *   explicitly allowed even if their parent profile is a locked subtree.
- */
+/** Authorize exact cleanable scan items and children verified by the host service. */
 export function buildProtectionPolicy(
   snapshot: StorageScanSnapshot,
-  activeSessionId?: string,
+  extraEntries: readonly DirectoryEntryItem[] = [],
   platform: NodeJS.Platform = process.platform,
 ): ProtectionPolicy {
-  const protectedPaths = new Set<string>();
-  const lockedSubtrees = new Set<string>();
-  const explicitlyCleanablePaths = new Set<string>();
+  const targets = new Map<string, boolean>();
 
   for (const cat of snapshot.categories) {
     for (const item of cat.items) {
-      const key = normalizePathKey(item.path, platform);
-      if (item.cleanable) {
-        explicitlyCleanablePaths.add(key);
-      } else {
-        protectedPaths.add(key);
-        if (item.protectedReason === 'activeSession' && activeSessionId) {
-          // Lock the specific active session folder/file inside the workspace rather than every sibling session.
-          const directA = normalizePathKey(path.join(item.path, activeSessionId), platform);
-          const directB = normalizePathKey(path.join(item.path, `session-${activeSessionId}`), platform);
-          protectedPaths.add(directA);
-          protectedPaths.add(directB);
-          lockedSubtrees.add(directA);
-          lockedSubtrees.add(directB);
-        } else {
-          lockedSubtrees.add(key);
-        }
-      }
+      if (item.cleanable) targets.set(normalizePathKey(path.resolve(item.path), platform), item.isDirectory);
     }
   }
 
-  return { protectedPaths, lockedSubtrees, explicitlyCleanablePaths };
+  for (const entry of extraEntries) {
+    if (entry.cleanable) targets.set(normalizePathKey(path.resolve(entry.path), platform), entry.isDirectory);
+  }
+
+  return { targets };
 }

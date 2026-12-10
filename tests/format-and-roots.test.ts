@@ -17,14 +17,13 @@ describe('format helpers', () => {
     expect(formatBytes(475 * 1024 * 1024 * 1024)).toBe('475 GB');
   });
 
-  test('decodeSessionDirName decodes Windows drive and escaped space segments', () => {
+  test('workspace labels preserve ambiguous hyphens and decode escaped characters', () => {
     const a = decodeSessionDirName('--C-Users-30959-.claude-projects-bin-Test2--');
-    expect(a.title).toBe('Test2');
-    expect(a.decodedPath).toBe('C:\\Users\\30959\\.claude\\projects\\bin\\Test2');
+    expect(a.title).toBe('C-Users-30959-.claude-projects-bin-Test2');
+    expect(a.decodedPath).toBe(a.title);
 
     const b = decodeSessionDirName('--C-Users-alice-Pelican~0020bike--');
-    expect(b.title).toBe('Pelican bike');
-    expect(b.decodedPath).toBe('C:\\Users\\alice\\Pelican bike');
+    expect(b.title).toBe('C-Users-alice-Pelican bike');
   });
 
   test('extractDriveLabel extracts volume label per platform', () => {

@@ -58,7 +58,7 @@
     },
     "pluginData": {
       "name": "第三方插件数据",
-      "desc": "各扩展插件在 ~/.dsh 下存放的数据与运行文件，自动标记仍已安装或已卸载残留的目录。"
+      "desc": "根据已安装 Profile 清单确认的插件数据目录会标记为使用中并禁止删除；未确认归属的目录会单独列为受保护项。"
     },
     "attachments": {
       "name": "附件与媒体对象",
@@ -75,6 +75,10 @@
     "config": {
       "name": "配置、凭据与技能",
       "desc": "API 凭据、环境变量、AGENTS.md、Skills 与核心配置文件，严格受保护禁止通过清理删除。"
+    },
+    "unclassified": {
+      "name": "未识别的 DSH 数据",
+      "desc": "尚无法确认归属的 DSH 目录会保留，等待识别后再决定是否清理。"
     }
   },
   "badge": {
@@ -91,7 +95,8 @@
     "activeProfile": "标准运行环境 Profile 受保护",
     "referencedTarball": "正在被已安装 Profile 引用，已自动锁定保护",
     "activeSession": "包含当前活跃会话，可进入目录单独清理其他历史会话",
-    "primaryRuntime": "DSH 主运行时环境受保护"
+    "primaryRuntime": "DSH 主运行时环境受保护",
+    "installedPluginData": "该数据属于已安装 Profile 中的插件，受保护且不能删除"
   },
   "drill": {
     "searchPlaceholder": "按名称或路径筛选...",
@@ -99,7 +104,8 @@
     "selectAllCleanable": "全选可清理项（{count}）",
     "totalItems": "共 {count} 项",
     "empty": "当前筛选条件下没有可展示的条目。",
-    "files": "个文件"
+    "files": "个文件",
+    "loadMore": "加载更多"
   },
   "sort": {
     "size": "按大小",
@@ -118,6 +124,8 @@
   },
   "notice": {
     "cleaned": "清理完成：已删除 {count} 个文件，释放 {freed}。",
-    "cleanedWithSkipped": "清理完成：已删除 {count} 个文件，释放 {freed}（另有 {skipped} 项被系统占用已跳过）。"
+    "cleanedWithSkipped": "清理完成：已删除 {count} 个文件，释放 {freed}（另有 {skipped} 项被系统占用已跳过）。",
+    "partial": "仅完成部分扫描",
+    "rescanFailed": "清理已完成，但无法刷新存储视图。"
   }
 }

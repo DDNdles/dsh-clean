@@ -48,9 +48,9 @@
 
 | Layer | Core Components | Responsibility |
 | --- | --- | --- |
-| **Scanner & Classifier** | `src/core/scanner.ts` + `roots.ts` + `format.ts` | Cross-platform discovery of `~/.dsh`, Desktop `userData`, and updater directories; native Node 24 `fs.statfs` volume metrics and bounded-concurrency `lstat` traversal (no symlink following) into 9 non-overlapping buckets |
+| **Scanner & Classifier** | `src/core/scanner.ts` + `roots.ts` + `format.ts` | Cross-platform discovery of `~/.dsh`, Desktop `userData`, and updater directories; native Node 24 `fs.statfs` volume metrics and bounded-concurrency `lstat` traversal (no symlink following) into 10 non-overlapping buckets |
 | **Safety Guard & Cleaner** | `src/core/safety.ts` + `cleaner.ts` | Parses `profiles/*/package.json` `file:` references to lock active `.tgz` archives; enforces `realpath` containment and locked subtrees for credentials, configs, runtimes, standard profiles, and active sessions; skips locked files gracefully |
-| **Host RPC Service** | `src/host/service.ts` + `rpc.ts` | Exposes the `dshClean` Typert remote service (`snapshot`, `scan`, `listChildren`, `cleanCategory`, `cleanSafeAll`, `deletePaths`) with owner authorization checks on mutating calls |
+| **Host RPC Service** | `src/host/service.ts` + `rpc.ts` | Exposes the `dshClean` Typert remote service (`snapshot`, `scan`, `listChildren`, `cleanCategory`, `cleanSafeAll`, `deletePaths`) with owner and answer authorization on every call |
 | **Top-Right Entry & UI** | `src/client/index.tsx` + `StorageModal.tsx` + `styles.ts` | Registers into the top-right `sessionHeader` (`...`) menu; delivers a native DSH-style segmented drive card, category list with inline `Clean` buttons, drill-down explorer, and 2-step confirmation |
 
 <img alt="02" src="../assets/route-02.svg" width="100%" />
@@ -67,7 +67,7 @@
 
 ### Installation
 
-Download `dsh-clean-0.1.3.tgz` from [Releases](https://github.com/DDNdles/dsh-clean/releases) or build from source:
+Download `dsh-clean-0.1.4.tgz` from [Releases](https://github.com/DDNdles/dsh-clean/releases) or build from source:
 
 ```bash
 git clone https://github.com/DDNdles/dsh-clean.git
@@ -80,7 +80,7 @@ npm pack --pack-destination ~/.dsh/plugin-cache
 **Option 1: CLI / Web profile**
 
 ```bash
-dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.3.tgz
+dsh plugin --profile web add ~/.dsh/plugin-cache/dsh-clean-0.1.4.tgz
 node scripts/verify-profile.mjs --profile web
 ```
 
@@ -89,7 +89,7 @@ node scripts/verify-profile.mjs --profile web
 Choose the `.tgz` in **Settings → Plugins → Install from file**, or install via the bundled CLI after closing Desktop:
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.3.tgz"
+& "$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd" plugin --profile desktop add "$env:USERPROFILE\.dsh\plugin-cache\dsh-clean-0.1.4.tgz"
 node scripts/verify-profile.mjs --profile desktop
 ```
 
@@ -113,7 +113,7 @@ node scripts/verify-profile.mjs --profile desktop
 `dsh-clean` works seamlessly alongside [`dsh-toolsearch`](https://github.com/DDNdles/dsh-toolsearch), [`dsh-workflow`](https://github.com/DDNdles/dsh-workflow), [`dsh-autocompact`](https://github.com/DDNdles/dsh-autocompact), and every other DSH plugin:
 
 - **After iterative plugin updates**: Automatically distinguishes active `.tgz` files referenced in `profiles/*/package.json` from older orphan tarballs in `~/.dsh/plugin-cache`.
-- **Across plugin data & browser tools**: Tags third-party plugin folders in `~/.dsh` as **In Use** or **Cleanable** (leftover) and clears browser snapshot caches and Desktop pending installers in one click.
+- **Across plugin data & browser tools**: Protects data confirmed in installed profiles and keeps unknown directories and browser state safe while clearing browser snapshot caches and Desktop pending installers.
 
 <img alt="05" src="../assets/route-05.svg" width="100%" />
 
@@ -122,7 +122,7 @@ node scripts/verify-profile.mjs --profile desktop
 ```text
 dsh-clean/
 ├── src/
-│   ├── core/                     # Root discovery, 9-bucket async scanner, safety guard, reference inspector, graceful cleaner
+│   ├── core/                     # Root discovery, 10-category scanner, safety guard, reference inspector, graceful cleaner
 │   ├── host/                     # Cordis entry and dshClean Typert RPC service
 │   └── client/                   # Top-right ... menu entry, native DSH-style Storage Manager modal, drill-down & confirm UI
 ├── locale/                       # 8 DSH interface locales (zh / en / ja / de / es / fr / pt / ru)
@@ -132,7 +132,7 @@ dsh-clean/
 ```
 
 <details>
-<summary>Show the 9 storage categories</summary>
+<summary>Show the 10 storage categories</summary>
 
 | Category | Safety Tier | Scope |
 | --- | --- | --- |
@@ -141,9 +141,10 @@ dsh-clean/
 | `backupsLogs` | Safe Quick Clean | Profile `.bak` / `-backup-` copies, `settings.yaml.imported*`, and Desktop logs |
 | `sessions` | Selective Drill-Down | `~/.dsh/sessions/*` & archives (active session protected) |
 | `attachments` | Selective Drill-Down | `~/.dsh/attachments/v1/objects/*` uploaded images and files |
-| `pluginData` | Selective Drill-Down | Third-party plugin data directories under `~/.dsh` |
+| `pluginData` | Protected | Data confirmed by installed profiles, protected from deletion |
 | `profiles` | Selective / Guarded | Standard profiles (`desktop`/`web`/`cli`/`acp`/`headless`) protected; extra custom profiles selectable |
 | `runtimes` | Protected | Managed Node.js / pnpm / Python under `~/.dsh/dsh-runtimes` |
 | `config` | Strictly Protected | `.credentials.yaml`, `.env`, `AGENTS.md`, `skills/`, `.agent-presets/`, core configs |
+| `unclassified` | Protected | DSH directories without a confirmed owner |
 
 </details>

@@ -41,7 +41,8 @@ export function extractDriveLabel(absPath: string, platform: NodeJS.Platform = p
 }
 
 /**
- * Decode DSH's encoded session workspace folder names such as
+ * Present DSH's encoded workspace name without guessing where literal hyphens
+ * represented path separators. DSH's encoding does not escape those hyphens.
  * `--C-Users-30959-.claude-projects-bin-Test2--` or `--C-Users-foo-Pelican~0020bike--`
  * into a concise human-readable label.
  */
@@ -52,17 +53,7 @@ export function decodeSessionDirName(dirName: string): { title: string; decodedP
     const code = Number.parseInt(hex, 16);
     return Number.isFinite(code) ? String.fromCharCode(code) : _match;
   });
-  // Windows drive encoding starts with e.g. `C-Users-...`
-  const winDrive = /^([A-Za-z])-(.+)$/.exec(unescaped);
-  let decodedPath: string;
-  if (winDrive) {
-    decodedPath = `${winDrive[1].toUpperCase()}:\\${winDrive[2].replaceAll('-', '\\')}`;
-  } else {
-    decodedPath = unescaped.replaceAll('-', '/');
-  }
-  const segments = decodedPath.split(/[\\/]+/).filter(Boolean);
-  const title = segments.length > 0 ? segments[segments.length - 1] : decodedPath;
-  return { title, decodedPath };
+  return { title: unescaped, decodedPath: unescaped };
 }
 
 /**

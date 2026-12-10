@@ -40,11 +40,12 @@
     "sessions": { "name": "Sesiones y archivos", "desc": "Historial de conversaciones por espacio de trabajo. La sesión activa está protegida." },
     "runtimes": { "name": "Entornos preinstalados", "desc": "Runtimes gestionados de Node.js, pnpm y Python (protegidos)." },
     "profiles": { "name": "Perfiles y plugins", "desc": "Perfiles de ejecución y dependencias instaladas. Los perfiles estándar están protegidos." },
-    "pluginData": { "name": "Datos de plugins", "desc": "Carpetas de datos de plugins de terceros en ~/.dsh." },
+    "pluginData": { "name": "Datos de plugins", "desc": "Datos confirmados por los perfiles instalados. Se marcan como en uso y están protegidos contra la eliminación." },
     "attachments": { "name": "Adjuntos y medios", "desc": "Imágenes y archivos subidos en conversaciones anteriores." },
     "pluginCache": { "name": "Caché de paquetes .tgz", "desc": "Archivos .tgz en plugin-cache. Los paquetes referenciados se bloquean automáticamente." },
     "backupsLogs": { "name": "Respaldos y registros", "desc": "Copias de seguridad (.bak / .imported) y registros del cliente." },
-    "config": { "name": "Configuración y credenciales", "desc": "Credenciales, AGENTS.md, skills y archivos esenciales (protegidos)." }
+    "config": { "name": "Configuración y credenciales", "desc": "Credenciales, AGENTS.md, skills y archivos esenciales (protegidos)." },
+    "unclassified": { "name": "Datos DSH sin clasificar", "desc": "Los directorios DSH desconocidos se conservan hasta confirmar su procedencia." }
   },
   "badge": { "inUse": "En uso", "orphan": "Limpiable", "safe": "Seguro", "caution": "Precaución", "protected": "Protegido" },
   "protected": {
@@ -54,7 +55,8 @@
     "activeProfile": "Perfil estándar protegido",
     "referencedTarball": "Referenciado por un perfil instalado",
     "activeSession": "Contiene la sesión activa",
-    "primaryRuntime": "Entorno principal protegido"
+    "primaryRuntime": "Entorno principal protegido",
+    "installedPluginData": "Los datos pertenecen a un plugin instalado en un perfil y están protegidos contra la eliminación"
   },
   "drill": {
     "searchPlaceholder": "Filtrar por nombre o ruta...",
@@ -62,7 +64,8 @@
     "selectAllCleanable": "Seleccionar limpiables ({count})",
     "totalItems": "{count} elementos",
     "empty": "No hay elementos coincidentes.",
-    "files": "archivos"
+    "files": "archivos",
+    "loadMore": "Cargar más"
   },
   "sort": { "size": "Tamaño", "mtime": "Fecha", "name": "Nombre" },
   "confirm": {
@@ -77,6 +80,8 @@
   },
   "notice": {
     "cleaned": "Se eliminaron {count} archivos y se liberaron {freed}.",
-    "cleanedWithSkipped": "Se eliminaron {count} archivos y se liberaron {freed} ({skipped} omitidos por bloqueo)."
+    "cleanedWithSkipped": "Se eliminaron {count} archivos y se liberaron {freed} ({skipped} omitidos por bloqueo).",
+    "partial": "Escaneo parcial",
+    "rescanFailed": "La limpieza terminó, pero no se pudo actualizar la vista de almacenamiento."
   }
 }

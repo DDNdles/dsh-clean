@@ -58,7 +58,7 @@
     },
     "pluginData": {
       "name": "Third-Party Plugin Data",
-      "desc": "Per-plugin data directories inside ~/.dsh, tagged as in-use or leftover based on installed profile manifests."
+      "desc": "Data directories confirmed by installed profile manifests. They are marked in use and protected from deletion."
     },
     "attachments": {
       "name": "Attachments & Media",
@@ -75,6 +75,10 @@
     "config": {
       "name": "Config, Credentials & Skills",
       "desc": "API credentials, environment files, AGENTS.md, skills, and core configuration files. Strictly protected from deletion."
+    },
+    "unclassified": {
+      "name": "Unclassified DSH Data",
+      "desc": "Directories that do not match a known DSH storage type. They are kept until their ownership can be confirmed."
     }
   },
   "badge": {
@@ -91,7 +95,8 @@
     "activeProfile": "Standard DSH runtime profile is protected",
     "referencedTarball": "Referenced by an installed profile and locked automatically",
     "activeSession": "Contains the active session; open the folder to remove other older sessions",
-    "primaryRuntime": "Managed primary runtime is protected"
+    "primaryRuntime": "Managed primary runtime is protected",
+    "installedPluginData": "Data belongs to a plugin installed in a profile and is protected from deletion"
   },
   "drill": {
     "searchPlaceholder": "Filter by name or path...",
@@ -99,7 +104,8 @@
     "selectAllCleanable": "Select all cleanable ({count})",
     "totalItems": "{count} items",
     "empty": "No items match the current filter.",
-    "files": "files"
+    "files": "files",
+    "loadMore": "Load more"
   },
   "sort": {
     "size": "Size",
@@ -118,6 +124,8 @@
   },
   "notice": {
     "cleaned": "Cleaned {count} files and freed {freed}.",
-    "cleanedWithSkipped": "Cleaned {count} files and freed {freed} ({skipped} locked item(s) skipped)."
+    "cleanedWithSkipped": "Cleaned {count} files and freed {freed} ({skipped} locked item(s) skipped).",
+    "partial": "Partial scan",
+    "rescanFailed": "Cleanup finished, but the storage view could not be refreshed."
   }
 }

@@ -40,11 +40,12 @@
     "sessions": { "name": "Sessions et archives", "desc": "Historiques de conversations par espace de travail. La session active est protégée." },
     "runtimes": { "name": "Environnements préinstallés", "desc": "Runtimes Node.js, pnpm et Python gérés (protégés)." },
     "profiles": { "name": "Profils et plugins", "desc": "Profils d'exécution et dépendances. Les profils standard sont protégés." },
-    "pluginData": { "name": "Données des plugins", "desc": "Dossiers de données de plugins tiers dans ~/.dsh." },
+    "pluginData": { "name": "Données des plugins", "desc": "Données confirmées par les profils installés. Elles sont marquées comme utilisées et protégées contre la suppression." },
     "attachments": { "name": "Pièces jointes et médias", "desc": "Images et fichiers importés dans les conversations précédentes." },
     "pluginCache": { "name": "Cache d'archives de plugins", "desc": "Archives .tgz dans plugin-cache. Les paquets utilisés par un profil sont verrouillés." },
     "backupsLogs": { "name": "Sauvegardes et journaux", "desc": "Sauvegardes de configuration (.bak / .imported) et journaux clients." },
-    "config": { "name": "Configuration et identifiants", "desc": "Identifiants, AGENTS.md, skills et configuration principale (protégés)." }
+    "config": { "name": "Configuration et identifiants", "desc": "Identifiants, AGENTS.md, skills et configuration principale (protégés)." },
+    "unclassified": { "name": "Données DSH non classées", "desc": "Les dossiers DSH inconnus sont conservés jusqu'à confirmation de leur origine." }
   },
   "badge": { "inUse": "Utilisé", "orphan": "Nettoyable", "safe": "Sûr", "caution": "Prudence", "protected": "Protégé" },
   "protected": {
@@ -54,7 +55,8 @@
     "activeProfile": "Profil standard protégé",
     "referencedTarball": "Référencé par un profil installé",
     "activeSession": "Contient la session active",
-    "primaryRuntime": "Runtime principal protégé"
+    "primaryRuntime": "Runtime principal protégé",
+    "installedPluginData": "Ces données appartiennent à un plugin installé dans un profil et sont protégées contre la suppression"
   },
   "drill": {
     "searchPlaceholder": "Filtrer par nom ou chemin...",
@@ -62,7 +64,8 @@
     "selectAllCleanable": "Tout sélectionner ({count})",
     "totalItems": "{count} éléments",
     "empty": "Aucun élément correspondant.",
-    "files": "fichiers"
+    "files": "fichiers",
+    "loadMore": "Charger plus"
   },
   "sort": { "size": "Taille", "mtime": "Date", "name": "Nom" },
   "confirm": {
@@ -77,6 +80,8 @@
   },
   "notice": {
     "cleaned": "{count} fichiers supprimés, {freed} libérés.",
-    "cleanedWithSkipped": "{count} fichiers supprimés, {freed} libérés ({skipped} verrouillés ignorés)."
+    "cleanedWithSkipped": "{count} fichiers supprimés, {freed} libérés ({skipped} verrouillés ignorés).",
+    "partial": "Analyse partielle",
+    "rescanFailed": "Nettoyage terminé, mais la vue du stockage n’a pas pu être actualisée."
   }
 }

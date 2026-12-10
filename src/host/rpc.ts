@@ -12,31 +12,18 @@ declare module '@deepseek-ai/dsh-typert-protocol/types' {
 
 type Payload = Record<string, unknown>;
 
-const MUTATING_ENDPOINTS = new Set(['cleanCategory', 'cleanSafeAll', 'deletePaths']);
-
 function assertAuthorized(endpoint: string, peer: any): void {
-  if (!MUTATING_ENDPOINTS.has(endpoint)) return;
-  if (!peer) return;
-  const principalKind = peer?.principal?.kind;
-  const interactions = peer?.interactions;
-  if (principalKind !== undefined && principalKind !== 'owner') {
+  if (peer?.principal?.kind !== 'owner' || peer?.interactions !== 'answer') {
     throw new RemoteError(
       'clean/unauthorized' as RemoteErrorCode,
-      'Only the session owner may delete DSH storage files.',
-      { endpoint },
-    );
-  }
-  if (interactions !== undefined && interactions !== 'answer') {
-    throw new RemoteError(
-      'clean/unauthorized' as RemoteErrorCode,
-      'This connection does not have permission to delete DSH storage files.',
+      'Only the session owner may inspect or delete DSH storage files.',
       { endpoint },
     );
   }
 }
 
 function parseCategoryId(raw: unknown): StorageCategoryId {
-  if (typeof raw !== 'string' || !(raw in CATEGORY_META_BY_ID)) {
+  if (typeof raw !== 'string' || !Object.hasOwn(CATEGORY_META_BY_ID, raw)) {
     throw new RemoteError('clean/invalid' as RemoteErrorCode, `Unknown storage category "${String(raw ?? '')}".`, {
       categoryId: raw,
     });
@@ -54,19 +41,16 @@ export class CleanRpcService extends TypertRemoteService {
 
   private async invoke(endpoint: string, payload: Payload = {}, signal?: AbortSignal): Promise<unknown> {
     assertAuthorized(endpoint, (this.ctx as any)?.invocation?.peer);
-    const activeSessionId = typeof payload.sessionId === 'string' ? payload.sessionId : undefined;
     try {
       switch (endpoint) {
         case 'snapshot':
           return await this.service.getSnapshot({
             force: payload.force === true,
-            activeSessionId,
             signal,
           });
         case 'scan':
           return await this.service.getSnapshot({
             force: true,
-            activeSessionId,
             signal,
           });
         case 'listChildren': {
@@ -75,22 +59,32 @@ export class CleanRpcService extends TypertRemoteService {
             throw new RemoteError('clean/invalid' as RemoteErrorCode, 'Missing path for listChildren.', { endpoint });
           }
           const categoryId = parseCategoryId(payload.categoryId);
-          return await this.service.listChildren(targetPath, categoryId, { activeSessionId, signal });
+          const offset = payload.offset ?? 0;
+          if (typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0) {
+            throw new RemoteError('clean/invalid', 'offset must be a non-negative integer.', { endpoint });
+          }
+          return await this.service.listChildren(targetPath, categoryId, { signal, offset });
         }
         case 'cleanCategory': {
           const categoryId = parseCategoryId(payload.categoryId);
-          return await this.service.cleanCategory(categoryId, { activeSessionId });
+          return await this.service.cleanCategory(categoryId);
         }
         case 'cleanSafeAll':
-          return await this.service.cleanSafeAll({ activeSessionId });
+          return await this.service.cleanSafeAll();
         case 'deletePaths': {
           const rawPaths = payload.paths;
-          if (!Array.isArray(rawPaths) || rawPaths.length === 0 || !rawPaths.every((p) => typeof p === 'string')) {
-            throw new RemoteError('clean/invalid' as RemoteErrorCode, 'paths must be a non-empty string array.', {
+          if (
+            !Array.isArray(rawPaths) ||
+            rawPaths.length === 0 ||
+            rawPaths.length > 5000 ||
+            !rawPaths.every((p) => typeof p === 'string' && p.length > 0 && p.length <= 32768 &&
+              !p.includes(String.fromCharCode(0)))
+          ) {
+            throw new RemoteError('clean/invalid' as RemoteErrorCode, 'paths must contain 1 to 5000 valid paths.', {
               endpoint,
             });
           }
-          return await this.service.deletePaths(rawPaths, { activeSessionId });
+          return await this.service.deletePaths(rawPaths);
         }
         default:
           throw new RemoteError('clean/invalid' as RemoteErrorCode, `Unknown dshClean endpoint "${endpoint}".`, {

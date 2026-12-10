@@ -41,15 +41,20 @@ describe('CleanRpcService', () => {
     });
     const rpc = new CleanRpcService(ctx, service);
 
-    // Read-only snapshot succeeds even for guest peer
-    const snap = await rpc.snapshot({}, new AbortController().signal);
-    expect((snap as any).totalBytes).toBeGreaterThanOrEqual(4096);
+    await expect(rpc.snapshot({}, new AbortController().signal)).rejects.toThrow(/owner/i);
 
     // Mutating endpoint rejected for non-owner peer
+    await expect(rpc.cleanSafeAll({}, new AbortController().signal)).rejects.toThrow(/owner/i);
+    currentPeer = {};
+    await expect(rpc.cleanSafeAll({}, new AbortController().signal)).rejects.toThrow(/owner/i);
+    currentPeer = undefined;
     await expect(rpc.cleanSafeAll({}, new AbortController().signal)).rejects.toThrow(/owner/i);
 
     // Owner peer with answer permission succeeds
     currentPeer = { principal: { kind: 'owner' }, interactions: 'answer' };
+    const signal = new AbortController().signal;
+    await expect(rpc.cleanCategory({ categoryId: 'toString' }, signal)).rejects.toThrow(/Unknown storage category/);
+    await expect(rpc.deletePaths({ paths: [`invalid${String.fromCharCode(0)}path`] }, signal)).rejects.toThrow(/valid paths/);
     const cleaned = await rpc.cleanSafeAll({}, new AbortController().signal);
     expect((cleaned as any).freedBytes).toBe(4096);
     expect(fs.existsSync(path.join(tmpHome, 'cache', 'tmp', 'junk.bin'))).toBe(false);

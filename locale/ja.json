@@ -40,11 +40,12 @@
     "sessions": { "name": "セッション履歴とアーカイブ", "desc": "ワークスペース別の会話ログ。進行中のセッションは自動保護されます。" },
     "runtimes": { "name": "プリインストールランタイム", "desc": "Node.js・pnpm・Python の管理ランタイム。誤削除を防ぐため保護されています。" },
     "profiles": { "name": "プロファイルと導入済みプラグイン", "desc": "desktop / web / cli などの実行環境。標準プロファイルは保護されます。" },
-    "pluginData": { "name": "サードパーティプラグインデータ", "desc": "~/.dsh 配下の拡張プラグインデータ。導入済み・残存を自動判定します。" },
+    "pluginData": { "name": "サードパーティプラグインデータ", "desc": "インストール済みプロファイルで確認されたデータです。使用中として表示され、削除から保護されます。" },
     "attachments": { "name": "添付ファイルとメディア", "desc": "会話でアップロードされた画像やファイル。削除すると過去のプレビューが表示できなくなる場合があります。" },
     "pluginCache": { "name": "プラグインパッケージキャッシュ", "desc": "~/.dsh/plugin-cache の .tgz ファイル。参照中のパッケージは自動保護し、未使用版のみ削除できます。" },
     "backupsLogs": { "name": "バックアップとログ", "desc": "設定バックアップ（.bak / .imported）およびクライアントログ。" },
-    "config": { "name": "設定・認証情報・スキル", "desc": "API キー、設定ファイル、AGENTS.md、Skills。削除から厳格に保護されます。" }
+    "config": { "name": "設定・認証情報・スキル", "desc": "API キー、設定ファイル、AGENTS.md、Skills。削除から厳格に保護されます。" },
+    "unclassified": { "name": "未分類の DSH データ", "desc": "出所が確認されるまで、不明な DSH ディレクトリを保持します。" }
   },
   "badge": { "inUse": "使用中", "orphan": "削除可", "safe": "安全", "caution": "注意", "protected": "保護" },
   "protected": {
@@ -54,7 +55,8 @@
     "activeProfile": "標準プロファイルは保護されています",
     "referencedTarball": "プロファイルから参照中のため自動ロックされています",
     "activeSession": "現在のセッションを含みます。フォルダ内で他の履歴を個別に削除できます",
-    "primaryRuntime": "主要ランタイムは保護されています"
+    "primaryRuntime": "主要ランタイムは保護されています",
+    "installedPluginData": "プロファイルにインストールされたプラグインのデータのため、削除から保護されています"
   },
   "drill": {
     "searchPlaceholder": "名前またはパスで絞り込み...",
@@ -62,7 +64,8 @@
     "selectAllCleanable": "削除可能な項目をすべて選択（{count}）",
     "totalItems": "全 {count} 件",
     "empty": "一致する項目はありません。",
-    "files": "ファイル"
+    "files": "ファイル",
+    "loadMore": "さらに読み込む"
   },
   "sort": { "size": "サイズ順", "mtime": "更新日時", "name": "名前順" },
   "confirm": {
@@ -77,6 +80,8 @@
   },
   "notice": {
     "cleaned": "{count} ファイルを削除し、{freed} を解放しました。",
-    "cleanedWithSkipped": "{count} ファイルを削除し、{freed} を解放しました（使用中の {skipped} 件はスキップ）。"
+    "cleanedWithSkipped": "{count} ファイルを削除し、{freed} を解放しました（使用中の {skipped} 件はスキップ）。",
+    "partial": "一部のみスキャン",
+    "rescanFailed": "クリーンアップは完了しましたが、ストレージ表示を更新できませんでした。"
   }
 }

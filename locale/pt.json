@@ -40,11 +40,12 @@
     "sessions": { "name": "Sessões e arquivos", "desc": "Histórico de conversas por workspace. A sessão ativa é protegida automaticamente." },
     "runtimes": { "name": "Runtimes pré-instalados", "desc": "Runtimes gerenciados de Node.js, pnpm e Python (protegidos)." },
     "profiles": { "name": "Perfis e plugins", "desc": "Perfis de execução e dependências instaladas. Perfis padrão são protegidos." },
-    "pluginData": { "name": "Dados de plugins", "desc": "Diretórios de dados de plugins de terceiros em ~/.dsh." },
+    "pluginData": { "name": "Dados de plugins", "desc": "Dados confirmados pelos perfis instalados. São marcados como em uso e protegidos contra exclusão." },
     "attachments": { "name": "Anexos e mídia", "desc": "Imagens e arquivos enviados em conversas anteriores." },
     "pluginCache": { "name": "Cache de pacotes de plugins", "desc": "Pacotes .tgz em plugin-cache. Pacotes referenciados são bloqueados automaticamente." },
     "backupsLogs": { "name": "Backups e logs", "desc": "Backups de configuração (.bak / .imported) e logs do cliente." },
-    "config": { "name": "Configurações e credenciais", "desc": "Credenciais, AGENTS.md, skills e configurações principais (protegidos)." }
+    "config": { "name": "Configurações e credenciais", "desc": "Credenciais, AGENTS.md, skills e configurações principais (protegidos)." },
+    "unclassified": { "name": "Dados DSH não classificados", "desc": "Diretórios DSH desconhecidos são mantidos até que sua origem seja confirmada." }
   },
   "badge": { "inUse": "Em uso", "orphan": "Limpável", "safe": "Seguro", "caution": "Atenção", "protected": "Protegido" },
   "protected": {
@@ -54,7 +55,8 @@
     "activeProfile": "Perfil padrão protegido",
     "referencedTarball": "Referenciado por um perfil instalado",
     "activeSession": "Contém a sessão ativa",
-    "primaryRuntime": "Runtime principal protegido"
+    "primaryRuntime": "Runtime principal protegido",
+    "installedPluginData": "Os dados pertencem a um plugin instalado em um perfil e estão protegidos contra exclusão"
   },
   "drill": {
     "searchPlaceholder": "Filtrar por nome ou caminho...",
@@ -62,7 +64,8 @@
     "selectAllCleanable": "Selecionar limpáveis ({count})",
     "totalItems": "{count} itens",
     "empty": "Nenhum item correspondente.",
-    "files": "arquivos"
+    "files": "arquivos",
+    "loadMore": "Carregar mais"
   },
   "sort": { "size": "Tamanho", "mtime": "Data", "name": "Nome" },
   "confirm": {
@@ -77,6 +80,8 @@
   },
   "notice": {
     "cleaned": "{count} arquivos removidos, {freed} liberados.",
-    "cleanedWithSkipped": "{count} arquivos removidos, {freed} liberados ({skipped} bloqueados ignorados)."
+    "cleanedWithSkipped": "{count} arquivos removidos, {freed} liberados ({skipped} bloqueados ignorados).",
+    "partial": "Varredura parcial",
+    "rescanFailed": "A limpeza terminou, mas não foi possível atualizar a visualização do armazenamento."
   }
 }
